@@ -1,0 +1,17 @@
+{
+  "name": "jalurstok-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:setup": "node --env-file=.env src/db/setup.js",
+    "test": "node --env-file=.env --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "pg": "^8.23.1"
+  }
+}
