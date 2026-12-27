@@ -1,5 +1,5 @@
-import LoginPage from '../pages/LoginPage.jsx';
+import FactoryLoginPage from '../pages/FactoryLoginPage.jsx';
 
 export default function FactoryLoginRoute(props) {
-  return <LoginPage {...props} mode="login" role="factory"/>;
+  return <FactoryLoginPage {...props}/>;
 }

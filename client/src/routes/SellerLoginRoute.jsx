@@ -1,5 +1,5 @@
-import LoginPage from '../pages/LoginPage.jsx';
+import SellerAuthPage from '../pages/seller/SellerAuthPage.jsx';
 
 export default function SellerLoginRoute(props) {
-  return <LoginPage {...props} mode="login" role="seller"/>;
+  return <SellerAuthPage {...props} mode="login"/>;
 }

@@ -1,5 +1,5 @@
-import LoginPage from '../pages/LoginPage.jsx';
+import RoleSelectionPage from '../pages/RoleSelectionPage.jsx';
 
 export default function LoginRoute(props) {
-  return <LoginPage {...props} mode="login" role="factory"/>;
+  return <RoleSelectionPage {...props}/>;
 }
