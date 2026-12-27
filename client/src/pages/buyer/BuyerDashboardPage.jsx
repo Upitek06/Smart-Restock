@@ -1,20 +1,16 @@
 import { BuyerIcon } from './BuyerUi.jsx';
-import '../../assets/css/BuyerPages.css';
+import BuyerBottomNav from './BuyerBottomNav.jsx';
+import '../../assets/css/BuyerApp.css';
 
-const nearby = [
-  { name: 'Toko B, Babakan Raya', detail: 'Stok segar tersedia', distance: '0,6 km', type: 'near' },
-  { name: 'Toko D', detail: 'Stok segar tersedia', distance: '1,4 km', type: 'mid' },
-  { name: 'Toko E, Dramaga', detail: 'Stok segar tersedia', distance: '6,2 km', type: 'far' },
-];
+const stock = [{name:'Warung Pak Budi',distance:'120 m',type:'green',detail:'14 botol baru'},{name:'Toko Maju Jaya',distance:'280 m',type:'orange',detail:'9 botol baru'}];
 
 export default function BuyerDashboardPage({ onNavigate }) {
-  return <main className="buyer-page buyer-dashboard-page">
-    <header className="buyer-header"><a className="buyer-app-mark" href="/buyer" aria-label="Halaman produk"><BuyerIcon name="spark" size={12}/></a><b>Nama Aplikasi</b><span className="verified-pill"><i/> Terverifikasi</span></header>
-    <section className="freshness-card"><div className="freshness-heading"><div><h1>Susu ini masih segar</h1><p>Susu pasteurisasi 250 ml</p></div><span className="freshness-icon"><BuyerIcon name="milk" size={14}/></span></div><div className="freshness-expiry"><div><span>BAIK SEBELUM</span><strong>30 DES</strong></div><span className="days-left"><BuyerIcon name="clock" size={10}/> 5 hari lagi</span></div></section>
-    <section className="buyer-batch-info"><div><span>Dibuat</span><b>23 Des 2026</b></div><div><span>Kode batch</span><b>BCH-2626-03</b></div></section>
-    <section className="manufacturer-card"><span className="manufacturer-icon"><BuyerIcon name="factory" size={13}/></span><div><small>Pabrik</small><b>Nama Pabrik, Bogor</b></div><span className="official-pill">Resmi</span></section>
-    <section className="nearby-section"><div className="nearby-heading"><h2><BuyerIcon name="store" size={11}/> Tersedia di dekat sini</h2><span>3 lokasi</span></div><div className="nearby-list">{nearby.map(store => <button key={store.name} className="nearby-store" onClick={() => onNavigate('/buyer/assistant')}><span className={`store-pin ${store.type}`}><BuyerIcon name="pin" size={11}/></span><span className="nearby-copy"><b>{store.name}</b><small>{store.detail}</small></span><span className={`distance-pill ${store.type}`}>{store.distance}</span><BuyerIcon name="chevron" size={11}/></button>)}</div></section>
-    <button className="buyer-tip" onClick={() => onNavigate('/buyer/assistant')}><span><BuyerIcon name="snow" size={14}/></span><small>Simpan di kulkas. Jika kemasan menggembung atau bocor, jangan diminum.</small></button>
-    <button className="buyer-chat-fab" onClick={() => onNavigate('/buyer/assistant')}><BuyerIcon name="chat" size={14}/> Tanya asisten</button>
+  return <main className="buyer-app-page buyer-home-page">
+    <header className="buyer-home-header"><div><b>SegarTrack</b><small>Halo, Sari</small></div><button className="header-round" aria-label="Notifikasi" onClick={()=>onNavigate('/buyer/notifications')}>♧</button><button className="profile-dot" onClick={()=>onNavigate('/buyer/settings')}>S</button></header>
+    <section className="buyer-hero"><span className="hero-tag"><BuyerIcon name="check" size={10}/> Pindai Cepat</span><h1>Cek kesegaran susu sebelum minum</h1><p>Arahkan kamera ke kode QR pada tutup atau label botol.</p><button onClick={()=>onNavigate('/buyer/scan')}><BuyerIcon name="spark" size={12}/> Pindai QR Sekarang</button><span className="hero-decoration">✳</span></section>
+    <section className="buyer-summary-grid"><button onClick={()=>onNavigate('/buyer/scan')}><span className="summary-icon green"><BuyerIcon name="milk" size={12}/></span><small>3 botol</small><b>Stok di Kulkas</b><em>2 masih segar</em></button><button onClick={()=>onNavigate('/buyer/nearby')}><span className="summary-icon orange"><BuyerIcon name="store" size={12}/></span><small>120 m</small><b>Warung Terdekat</b><em>Stok pagi tersedia</em></button></section>
+    <section className="buyer-home-section"><div className="home-section-title"><b>Riwayat Cek Terakhir</b><button onClick={()=>onNavigate('/buyer/scan')}>Semua</button></div><article className="history-row"><span className="history-icon green"><BuyerIcon name="milk" size={13}/></span><div><b>Susu Pasteurisasi 250 ml</b><small>Warung Pak Budi · Baik s/d 30 Des</small></div><strong className="fresh-badge">Segar</strong></article><article className="history-row"><span className="history-icon orange"><BuyerIcon name="milk" size={13}/></span><div><b>Susu Cokelat Segar 250 ml</b><small>Kios Bu Ani · Baik s/d 28 Des</small></div><strong className="soon-badge">Segera</strong></article></section>
+    <section className="buyer-home-section stock-section"><div className="home-section-title"><b>Stok Segar di Sekitarmu</b></div>{stock.map(item=><button className="stock-row" key={item.name} onClick={()=>onNavigate('/buyer/nearby')}><i className={item.type}/><span><b>{item.name}</b><small>{item.distance} · {item.detail}</small></span><em>Buka</em></button>)}</section>
+    <BuyerBottomNav active="home" onNavigate={onNavigate}/>
   </main>;
 }

@@ -1,0 +1,6 @@
+.camera-preview .scan-corners,
+.camera-preview .scan-instruction,
+.scanner-view .scan-hint { position: absolute; }
+.scanner-view .scan-frame { position: relative; }
+.scanner-view .scan-frame .corner { position: absolute; }
+.scanner-view .scan-frame .scan-beam { position: absolute; }

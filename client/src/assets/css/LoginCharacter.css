@@ -1,0 +1,37 @@
+.character-image {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: -3px;
+  bottom: auto;
+  width: auto;
+  height: 330px;
+  max-width: none;
+  object-fit: contain;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 7px 8px #225b3c18);
+  animation: character-float 3.8s ease-in-out infinite;
+}
+
+.scene-register .character-image,
+.scene-forgot .character-image,
+.scene-reset .character-image { height: 330px; }
+
+@keyframes character-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+
+@media (min-width: 700px) {
+  .auth-card .character-image { height: 310px; }
+  .desktop-illustration .character-image { height: 350px; }
+}
+
+@media (min-width: 1100px) {
+  .auth-card .character-image { height: 300px; }
+  .desktop-illustration .character-image { height: 350px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-image { animation: none; }
+}

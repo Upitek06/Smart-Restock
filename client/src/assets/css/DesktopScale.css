@@ -1,0 +1,41 @@
+/* The supplied dashboard mockups use very small measurements; enlarge their
+   desktop presentation while leaving the mobile layouts untouched. */
+@media (min-width: 900px) {
+  .factory-app,
+  .map-app,
+  .qr-app,
+  .schedule-app {
+    box-sizing: border-box;
+    width: 74.074%;
+    margin-inline: auto;
+    zoom: 1.35;
+  }
+
+  .map-app {
+    height: 74.074vh;
+    min-height: 414px;
+  }
+
+  .auth-page {
+    box-sizing: border-box;
+    width: 86.9565%;
+    margin-inline: auto;
+    zoom: 1.15;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1349px) {
+  .auth-page {
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+  }
+
+  .auth-desktop-intro {
+    display: none;
+  }
+
+  .auth-card {
+    width: min(100%, 520px);
+    max-width: 520px;
+  }
+}

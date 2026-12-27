@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 const paths = {
   shop: <><path d="M3 10V5h18v5M4 10v10h16V10"/><path d="M2 10a3 3 0 0 0 5 2 3 3 0 0 0 5 0 3 3 0 0 0 5 0 3 3 0 0 0 5-2"/><path d="M9 20v-5h6v5"/></>,
   bag: <><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8a3 3 0 1 1 6 0"/></>,
@@ -15,6 +13,7 @@ const paths = {
   calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></>,
   play: <path d="m8 5 11 7-11 7V5Z"/>,
   profile: <><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></>,
+  lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></>,
   arrow: <><path d="M5 12h14M13 6l6 6-6 6"/></>,
 };
 
@@ -22,9 +21,8 @@ export function SellerIcon({ name, size = 14, ...props }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...props}>{paths[name]}</svg>;
 }
 
-export function SellerHeader({ onLogout, date = 'Jumat, 25 Desember' }) {
-  const [open, setOpen] = useState(false);
-  return <header className="seller-header"><div className="seller-shop-icon"><SellerIcon name="shop" size={16}/></div><div className="seller-shop-title"><b>Warung Bu Sari</b><small>{date}</small></div><div className="seller-profile-wrap"><button className="seller-profile" onClick={() => setOpen(value => !value)}><span className="seller-avatar">BS</span> Profil <span>⌄</span></button>{open && <div className="seller-profile-menu"><b>Bu Sari</b><small>Penjual · Warung Bu Sari</small><button onClick={onLogout}>Keluar akun</button></div>}</div></header>;
+export function SellerHeader({ onNavigate, date = 'Jumat, 25 Desember' }) {
+  return <header className="seller-header"><div className="seller-shop-icon"><SellerIcon name="shop" size={16}/></div><div className="seller-shop-title"><b>Warung Bu Sari</b><small>{date}</small></div><div className="seller-profile-wrap"><button className="seller-profile" onClick={() => onNavigate('/seller/profile')}><span className="seller-avatar">BS</span> Profil <span>⌄</span></button></div></header>;
 }
 
 export function SellerBottomNav({ active, onNavigate }) {

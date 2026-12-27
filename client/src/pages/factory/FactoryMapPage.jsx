@@ -47,7 +47,7 @@ export default function FactoryMapPage({ onNavigate, onLogout, onAnnounce }) {
     <header className="dash-topbar map-topbar">
       <a className="dash-brand" href="#dashboard" aria-label="JalurStok"><span className="dash-brand-mark"><Icon name="grid" size={14}/></span><span>JalurStok</span><span className="role-tag">Pabrik</span></a>
       <nav className="dash-nav" aria-label="Navigasi utama">
-        {['Ringkasan', 'Peta Toko', 'Buat Batch & QR', 'Jadwal Kirim'].map((item, index) => <button key={item} className={item === 'Peta Toko' ? 'dash-nav-item selected' : 'dash-nav-item'} onClick={() => { if (index === 0) onNavigate('/factory'); else if (index === 2) onNavigate('/factory/batches'); else if (index === 3) onNavigate('/factory/schedule'); }}>{item}{index === 1 && <span className="nav-count">7</span>}</button>)}
+        {['Ringkasan', 'Peta Toko', 'Buat Batch & QR', 'Jadwal Kirim'].map((item, index) => <button key={item} className={item === 'Peta Toko' ? 'dash-nav-item selected' : 'dash-nav-item'} onClick={() => { if (index === 0) onNavigate('/factory'); else if (index === 2) onNavigate('/factory/batches'); else if (index === 3) onNavigate('/factory/schedule'); else onNavigate('/factory/map'); }}>{item}{index === 1 && <span className="nav-count">7</span>}</button>)}
       </nav>
       <div className="dash-actions"><button className="circle-action" aria-label="Kode QR" onClick={() => onAnnounce?.('Pemindai QR siap')}><Icon name="qr" size={14}/></button><button className="circle-action notification-action" aria-label="Notifikasi" onClick={() => onAnnounce?.('Tidak ada notifikasi baru')}><Icon name="bell" size={14}/><i/></button><button className="avatar" aria-label="Keluar" title="Keluar" onClick={onLogout}>BS</button></div>
     </header>

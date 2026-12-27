@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import '../../assets/css/FactorySchedulePage.css';
+import '../../assets/css/FactoryScheduleInteractions.css';
 
 const routes = [
   { id: 'B-9241-KXT', start: '07:15', end: '09:05', origin: 'Cibinong', destination: 'Bogor Barat', product: 'Minyak Goreng 2L, Susu UHT Cokelat', driver: 'Hendra Wijaya', plate: 'B 9241 KXT', amount: 280, stops: 4, completed: 2, status: 'Dalam Perjalanan', tone: 'travel', active: true },
@@ -28,6 +29,9 @@ export default function FactorySchedulePage({ onNavigate, onLogout }) {
   const [filter, setFilter] = useState('Semua');
   const [selectedId, setSelectedId] = useState('B-9241-KXT');
   const [notice, setNotice] = useState('');
+  const [scheduleDate, setScheduleDate] = useState('2026-12-24');
+  const dateInputRef = useRef(null);
+  const displayDate = scheduleDate ? new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${scheduleDate}T12:00:00`)) : 'Pilih tanggal';
   const current = routes.find(route => route.id === selectedId) || routes[0];
   const filters = [
     { name: 'Semua', count: 6 },
@@ -49,10 +53,23 @@ export default function FactorySchedulePage({ onNavigate, onLogout }) {
     window.__scheduleNotice = window.setTimeout(() => setNotice(''), 2600);
   }
 
-  return <main className="factory-app schedule-app">
-    <header className="dash-topbar schedule-topbar"><a className="dash-brand" href="#dashboard" aria-label="JalurStok"><span className="dash-brand-mark"><Icon name="grid" size={14}/></span><span>JalurStok</span><span className="role-tag">Pabrik</span></a><nav className="dash-nav" aria-label="Navigasi utama">{['Ringkasan', 'Peta Toko', 'Buat Batch & QR', 'Jadwalkan Kirim'].map((item, index) => <button key={item} className={index === 3 ? 'dash-nav-item selected' : 'dash-nav-item'} onClick={() => { if (index === 0) onNavigate('/factory'); else if (index === 1) onNavigate('/factory/map'); else if (index === 2) onNavigate('/factory/batches'); }}>{item}{index === 1 && <span className="nav-count">7</span>}</button>)}</nav><div className="dash-actions"><button className="circle-action" aria-label="Peta" onClick={() => onNavigate('/factory/map')}><Icon name="map" size={14}/></button><button className="circle-action notification-action" aria-label="Notifikasi"><Icon name="bell" size={14}/><i/></button><button className="avatar" aria-label="Keluar" onClick={onLogout}>BS</button></div></header>
+  function showNotification() {
+    setNotice('Belum ada notifikasi baru untuk jadwal pengiriman.');
+    window.clearTimeout(window.__scheduleNotice);
+    window.__scheduleNotice = window.setTimeout(() => setNotice(''), 2600);
+  }
 
-    <section className="schedule-heading"><div><h1>Jadwal Pengiriman Armada</h1><p>Pantau keberangkatan truk dari Pabrik Cibinong ke toko prioritas dan perbarui titik tiba secara langsung.</p></div><div className="schedule-heading-actions"><button className="schedule-date"><Icon name="calendar" size={12}/> Kamis, 24 Des 2026</button><button className="schedule-create" onClick={() => onNavigate('/factory/batches')}><Icon name="truck" size={12}/> Jadwalkan Kiriman</button></div></section>
+  function openDatePicker() {
+    const input = dateInputRef.current;
+    if (!input) return;
+    if (typeof input.showPicker === 'function') input.showPicker();
+    else input.click();
+  }
+
+  return <main className="factory-app schedule-app">
+    <header className="dash-topbar schedule-topbar"><a className="dash-brand" href="#dashboard" aria-label="JalurStok"><span className="dash-brand-mark"><Icon name="grid" size={14}/></span><span>JalurStok</span><span className="role-tag">Pabrik</span></a><nav className="dash-nav" aria-label="Navigasi utama">{['Ringkasan', 'Peta Toko', 'Buat Batch & QR', 'Jadwalkan Kirim'].map((item, index) => <button key={item} className={index === 3 ? 'dash-nav-item selected' : 'dash-nav-item'} onClick={() => { if (index === 0) onNavigate('/factory'); else if (index === 1) onNavigate('/factory/map'); else if (index === 2) onNavigate('/factory/batches'); else onNavigate('/factory/schedule'); }}>{item}{index === 1 && <span className="nav-count">7</span>}</button>)}</nav><div className="dash-actions"><button className="circle-action" aria-label="Peta" onClick={() => onNavigate('/factory/map')}><Icon name="map" size={14}/></button><button className="circle-action notification-action" aria-label="Notifikasi" onClick={showNotification}><Icon name="bell" size={14}/><i/></button><button className="avatar" aria-label="Keluar" onClick={onLogout}>BS</button></div></header>
+
+    <section className="schedule-heading"><div><h1>Jadwal Pengiriman Armada</h1><p>Pantau keberangkatan truk dari Pabrik Cibinong ke toko prioritas dan perbarui titik tiba secara langsung.</p></div><div className="schedule-heading-actions"><button className="schedule-date" onClick={openDatePicker}><Icon name="calendar" size={12}/> {displayDate}</button><input ref={dateInputRef} className="schedule-date-input" type="date" value={scheduleDate} aria-label="Pilih tanggal jadwal" onChange={event => { setScheduleDate(event.target.value); setNotice('Tanggal jadwal diperbarui.'); window.clearTimeout(window.__scheduleNotice); window.__scheduleNotice = window.setTimeout(() => setNotice(''), 2600); }}/><button className="schedule-create" onClick={() => onNavigate('/factory/batches')}><Icon name="truck" size={12}/> Jadwalkan Kiriman</button></div></section>
 
     <section className="schedule-summary"><div className="schedule-wave-panel"><div className="wave-title"><span className="wave-icon"><Icon name="truck" size={13}/></span><div><h2>Gelombang Keberangkatan Hari Ini</h2><p>Armada prioritas berangkat dari 3 gelombang agar dampak pasokan tidak menumpuk.</p></div></div><div className="wave-stats"><span>6 Truk</span><span>1.420 Dus</span><span className="wave-critical">7 Toko Kritis</span></div><div className="wave-cards"><button className="wave-card wave-green" onClick={() => selectFilter('Dalam Perjalanan')}><div><span>PAGI · 06:00–08:00</span><i/></div><b>4 Armada · 920 Dus</b><small>2 tiba di toko, 2 di jalan</small></button><button className="wave-card wave-orange" onClick={() => selectFilter('Muat Barang')}><div><span>SIANG · 10:00–12:00</span><i/></div><b>2 Armada · 500 Dus</b><small>Setengah muat &amp; siap QR</small></button><button className="wave-card wave-slate" onClick={() => setNotice('Gelombang sore belum memiliki armada.')}><div><span>SORE · 13:00–15:00</span><i/></div><b>Slot Siap · 2 Armada</b><small>Siap untuk kiriman mendadak</small></button></div></div><div className="schedule-kpi-panel"><div className="kpi-caption"><span>↗ Sebaran Pengiriman</span><b>94,4% Tepat Waktu</b></div><small>Armada Terdaftar: 18 Unit</small><strong>Minimarket Sari Makmur</strong><span>Estimasi tiba 09:05 WIB · 110 Dus</span><div className="kpi-footer">Rute tiba 14 menit lebih awal <button onClick={() => onNavigate('/factory/map')}>Buka Peta <Icon name="arrow" size={12}/></button></div></div></section>
 
