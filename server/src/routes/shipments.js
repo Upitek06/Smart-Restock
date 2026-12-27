@@ -23,6 +23,40 @@ shipmentsRouter.get('/', requireAuth(), async (req, res) => {
   res.json({ shipments: rows });
 });
 
+const sendBody = z.object({
+  batch_id: z.number().int().positive(),
+  store_id: z.number().int().positive(),
+  qty: z.number().int().min(1).max(100_000),
+});
+
+shipmentsRouter.post('/', requireAuth('PABRIK'), async (req, res) => {
+  const { batch_id, store_id, qty } = parse(sendBody, req.body);
+  const id = await tx(async (db) => {
+    // Baris batch dikunci supaya dua pengiriman bersamaan tidak melebihi total produksi.
+    const { rows: [batch] } = await db.query(
+      'SELECT total_qty, expired_at FROM batches WHERE id = $1 FOR UPDATE', [batch_id],
+    );
+    if (!batch) throw notFound('Batch tidak ada');
+    if (batch.expired_at < hariIni()) throw conflict('BATCH_EXPIRED', 'Batch sudah kedaluwarsa');
+    const { rows: [store] } = await db.query('SELECT id FROM stores WHERE id = $1', [store_id]);
+    if (!store) throw notFound('Toko tidak ada');
+    const { rows: [{ sent }] } = await db.query(
+      'SELECT coalesce(sum(qty), 0)::int AS sent FROM shipments WHERE batch_id = $1', [batch_id],
+    );
+    if (sent + qty > batch.total_qty) {
+      throw conflict('INSUFFICIENT_STOCK', 'Melebihi sisa batch di pabrik', { available: batch.total_qty - sent });
+    }
+    const { rows: [row] } = await db.query(
+      'INSERT INTO shipments (batch_id, store_id, qty) VALUES ($1, $2, $3) RETURNING id',
+      [batch_id, store_id, qty],
+    );
+    return row.id;
+  });
+  // Barang dalam perjalanan ikut dihitung saat menilai daya serap toko.
+  await req.app.locals.stockChanged([store_id], 'DIKIRIM_PABRIK');
+  res.status(201).json({ id, status: 'SHIPPED' });
+});
+
 shipmentsRouter.post('/:id/receive', requireAuth('TOKO'), async (req, res) => {
   const id = idParam(req.params.id);
   const body = parse(receiveBody, req.body);

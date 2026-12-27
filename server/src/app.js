@@ -15,6 +15,8 @@ import { proposalsRouter, redistributionsRouter } from './routes/transfers.js';
 import { createAgent } from './services/agent.js';
 import { createAi } from './ai/index.js';
 import { chatRouter } from './routes/chat.js';
+import { batchesRouter } from './routes/batches.js';
+import { qrRouter } from './routes/qr.js';
 import { agentRouter, briefRouter } from './routes/reports.js';
 import { createHub } from './services/sse.js';
 import { recalcStores } from './services/status.js';
@@ -77,6 +79,7 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, ai = createAi() } = 
   };
 
   app.use('/api', miscRouter);
+  app.use('/api/qr', qrRouter()); // publik, tanpa sesi
 
   const sessionStore = new PgStore({ pool, createTableIfMissing: true });
   app.locals.close = () => {
@@ -108,6 +111,7 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, ai = createAi() } = 
   app.use('/api/chat', chatRouter());
   app.use('/api/brief', briefRouter);
   app.use('/api/agent', agentRouter);
+  app.use('/api/batches', batchesRouter);
   app.use('/api', monitoringRouter);
   app.use('/api', (req, res, next) => next(notFound('Endpoint tidak ada')));
 
