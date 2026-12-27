@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { pool } from '../src/db/pool.js';
+import { closeApp } from './helpers.js';
 
 const clientDir = await mkdtemp(join(tmpdir(), 'jalurstok-'));
 await writeFile(join(clientDir, 'index.html'), '<div id="root">JalurStok</div>');
@@ -13,7 +14,7 @@ await writeFile(join(clientDir, 'index.html'), '<div id="root">JalurStok</div>')
 describe('Fase 2: kerangka server', () => {
   const app = createApp({ clientDir });
   after(async () => {
-    app.locals.close();
+    await closeApp(app);
     await pool.end();
     await rm(clientDir, { recursive: true, force: true });
   });

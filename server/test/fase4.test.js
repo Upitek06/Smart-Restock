@@ -5,7 +5,7 @@ import { createApp } from '../src/app.js';
 import { pool } from '../src/db/pool.js';
 import { setup } from '../src/db/setup.js';
 import { hariIni, tambahHari } from '../src/services/dates.js';
-import { loginAs, rows, storeId } from './helpers.js';
+import { loginAs, rows, storeId, closeApp } from './helpers.js';
 
 const sale = (qty) => ({ type: 'TERJUAL', event_id: randomUUID(), qty });
 const pinOf = async (kode) => (await rows('SELECT status_pin FROM stores WHERE name = $1', [`Toko ${kode}`]))[0].status_pin;
@@ -51,7 +51,7 @@ describe('Fase 4: status toko dan peta', () => {
     for (const who of ['pabrik', 'C', 'E']) as[who] = await loginAs(app, who);
   });
   after(async () => {
-    app.locals.close();
+    await closeApp(app);
     await pool.end();
   });
 

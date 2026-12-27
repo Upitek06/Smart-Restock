@@ -11,6 +11,8 @@ import { miscRouter } from './routes/misc.js';
 import { monitoringRouter } from './routes/monitoring.js';
 import { shipmentsRouter } from './routes/shipments.js';
 import { storesRouter } from './routes/stores.js';
+import { proposalsRouter, redistributionsRouter } from './routes/transfers.js';
+import { createAgent } from './services/agent.js';
 import { createHub } from './services/sse.js';
 import { recalcStores } from './services/status.js';
 
@@ -51,12 +53,20 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR } = {}) {
     pins.forEach((pin) => hub.broadcast('MAP_PIN_UPDATED', pin));
     return pins.length;
   }
-  app.locals.recalcAll = () => recalc(null);
+  const agent = createAgent({ onChange: () => hub.broadcast('PROPOSALS_CHANGED', {}) });
+  app.locals.agent = agent;
+  // Hitung ulang manual dan harian menunggu usulan selesai dibuat.
+  app.locals.recalcAll = async (trigger = 'HARIAN') => {
+    const updated = await recalc(null);
+    await agent.schedule(trigger);
+    return updated;
+  };
   // Dipanggil setelah stok berubah dan transaksinya sudah tersimpan.
   // Gagal hitung ulang tidak boleh membuat penjualan terlihat gagal.
-  app.locals.stockChanged = async (storeIds) => {
+  app.locals.stockChanged = async (storeIds, trigger) => {
     try {
       await recalc(storeIds);
+      agent.schedule(trigger); // tidak ditunggu: toko tidak perlu menunggu AI
     } catch (e) {
       console.error('Gagal menghitung ulang status:', e);
     }
@@ -89,6 +99,8 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR } = {}) {
   app.use('/api/events', eventsRouter);
   app.use('/api/shipments', shipmentsRouter);
   app.use('/api/stores', storesRouter);
+  app.use('/api/proposals', proposalsRouter);
+  app.use('/api/redistributions', redistributionsRouter);
   app.use('/api', monitoringRouter);
   app.use('/api', (req, res, next) => next(notFound('Endpoint tidak ada')));
 

@@ -20,3 +20,9 @@ export const stockOf = async (kode) =>
      JOIN stores s ON s.id = i.store_id WHERE s.name = $1`,
     [`Toko ${kode}`],
   )).qty;
+
+/** Tunggu pekerjaan di belakang layar selesai sebelum menutup. */
+export async function closeApp(app) {
+  await app.locals.agent?.idle();
+  app.locals.close();
+}

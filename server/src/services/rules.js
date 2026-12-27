@@ -51,3 +51,27 @@ export function jarakJalanKm(a, b) {
     Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25;
 }
+
+/**
+ * Botol yang diperkirakan tidak laku sebelum basi, untuk satu batch yang sisa harinya 1 atau 2.
+ * batches harus urut dari yang paling cepat basi (urutan FEFO).
+ */
+export function jumlahTerancam({ batches, batchId, laju, hari }) {
+  let sampaiBatchIni = 0;
+  for (const b of batches) {
+    const sisaHari = selisihHari(hari, b.expiredAt);
+    if (sisaHari < 0) continue;
+    const bebas = b.qty - b.reserved;
+    sampaiBatchIni += bebas;
+    if (b.batch_id !== batchId) continue;
+    if (sisaHari < 1 || sisaHari > 2) return 0;
+    return Math.floor(Math.min(bebas, Math.max(0, sampaiBatchIni - Math.floor(laju * sisaHari))));
+  }
+  return 0;
+}
+
+/** Botol yang masih sanggup dijual toko tujuan sebelum batch itu basi. */
+export function dayaSerap({ laju, stok, diJalan = 0, sisaHari, hariTiba = 0 }) {
+  const diRakSaatTiba = Math.max(0, stok + diJalan - laju * hariTiba);
+  return Math.floor(Math.max(0, Math.floor(laju * (sisaHari - hariTiba)) - diRakSaatTiba));
+}

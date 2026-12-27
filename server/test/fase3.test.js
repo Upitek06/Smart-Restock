@@ -6,7 +6,7 @@ import { createApp } from '../src/app.js';
 import { pool } from '../src/db/pool.js';
 import { setup } from '../src/db/setup.js';
 import { hariIni, tambahHari } from '../src/services/dates.js';
-import { batch, loginAs, one, rows, stockOf, storeId } from './helpers.js';
+import { batch, loginAs, one, rows, stockOf, storeId, closeApp } from './helpers.js';
 
 const sale = (qty, event_id = randomUUID()) => ({ type: 'TERJUAL', event_id, qty });
 
@@ -19,7 +19,7 @@ describe('Fase 3: login, terima, jual', () => {
     for (const who of ['pabrik', 'A', 'B', 'F', 'G', 'H']) as[who] = await loginAs(app, who);
   });
   after(async () => {
-    app.locals.close();
+    await closeApp(app);
     await pool.end();
   });
 
@@ -166,6 +166,6 @@ describe('Fase 3: login, terima, jual', () => {
     for (let i = 0; i < 10; i++) await coba().expect(401);
     const res = await coba().expect(429);
     assert.equal(res.body.error.code, 'RATE_LIMITED');
-    fresh.locals.close();
+    await closeApp(fresh);
   });
 });
