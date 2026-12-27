@@ -7,16 +7,8 @@ const lockAll = async (db) =>
   lockStores(db, ...(await db.query('SELECT id FROM stores')).rows.map((r) => r.id));
 const keyOf = (c) => `${c.from_store_id}:${c.batch_id}`;
 
-/** pick(options) memilih satu kandidat. Tanpa AI: ambil yang hematnya terbesar. */
-export const rulePick = async (options) => ({
-  candidate_id: options[0].candidate_id,
-  reason: 'Pindahkan {qty} botol ({km} km) sebelum kedaluwarsa, hemat {hemat}.',
-  needs_human_check: false,
-  used_fallback: true,
-  tool_calls: [],
-});
-
-export function createAgent({ pick = rulePick, onChange = () => {} } = {}) {
+/** pick(options) memilih satu kandidat (lihat ai/index.js). */
+export function createAgent({ pick, onChange = () => {} }) {
   async function propose(chosen, decision, trigger) {
     return tx(async (db) => {
       await lockStores(db, chosen.from_store_id, chosen.to_store_id);

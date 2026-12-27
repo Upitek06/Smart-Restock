@@ -13,6 +13,9 @@ import { shipmentsRouter } from './routes/shipments.js';
 import { storesRouter } from './routes/stores.js';
 import { proposalsRouter, redistributionsRouter } from './routes/transfers.js';
 import { createAgent } from './services/agent.js';
+import { createAi } from './ai/index.js';
+import { chatRouter } from './routes/chat.js';
+import { agentRouter, briefRouter } from './routes/reports.js';
 import { createHub } from './services/sse.js';
 import { recalcStores } from './services/status.js';
 
@@ -29,7 +32,7 @@ function sessionSecret() {
   return secret;
 }
 
-export function createApp({ clientDir = DEFAULT_CLIENT_DIR } = {}) {
+export function createApp({ clientDir = DEFAULT_CLIENT_DIR, ai = createAi() } = {}) {
   const app = express();
   app.disable('x-powered-by');
   // Di hosting, HTTPS diurus proxy di depan server.
@@ -53,7 +56,8 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR } = {}) {
     pins.forEach((pin) => hub.broadcast('MAP_PIN_UPDATED', pin));
     return pins.length;
   }
-  const agent = createAgent({ onChange: () => hub.broadcast('PROPOSALS_CHANGED', {}) });
+  app.locals.ai = ai;
+  const agent = createAgent({ pick: ai.pick, onChange: () => hub.broadcast('PROPOSALS_CHANGED', {}) });
   app.locals.agent = agent;
   // Hitung ulang manual dan harian menunggu usulan selesai dibuat.
   app.locals.recalcAll = async (trigger = 'HARIAN') => {
@@ -101,6 +105,9 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR } = {}) {
   app.use('/api/stores', storesRouter);
   app.use('/api/proposals', proposalsRouter);
   app.use('/api/redistributions', redistributionsRouter);
+  app.use('/api/chat', chatRouter());
+  app.use('/api/brief', briefRouter);
+  app.use('/api/agent', agentRouter);
   app.use('/api', monitoringRouter);
   app.use('/api', (req, res, next) => next(notFound('Endpoint tidak ada')));
 
