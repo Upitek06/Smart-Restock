@@ -11,6 +11,11 @@ const icons = {
   back: <><path d="M19 12H5m7 7-7-7 7-7"/></>,
   send: <><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></>,
   assistant: <><path d="M12 3a7 7 0 0 0-7 7v5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-5a7 7 0 0 0-7-7Z"/><path d="M9 11h.01M15 11h.01M9 15h6M12 3V1"/></>,
+  person: <><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></>,
+  shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></>,
+  leaf: <><path d="M20.5 3.5C12 3 5 6 4 12c-.5 3 1.7 5 4.5 4.5 5-.8 9-6.5 12-13Z"/><path d="M3 21c3-6 6-9 12-12"/></>,
+  check: <path d="m5 12 4 4L19 6"/>,
+  lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></>,
 };
 
 export function BuyerIcon({ name, size = 14, ...props }) {

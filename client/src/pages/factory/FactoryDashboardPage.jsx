@@ -38,7 +38,7 @@ export default function FactoryDashboardPage({ onNavigate, onLogout }) {
     <header className="dash-topbar">
       <a className="dash-brand" href="#dashboard" aria-label="JalurStok"><span className="dash-brand-mark"><Glyph name="grid" size={14}/></span><span>JalurStok</span><span className="role-tag">Pabrik</span></a>
       <nav className="dash-nav" aria-label="Navigasi utama">
-        {['Ringkasan', 'Peta Toko', 'Buat Batch & QR', 'Jadwalkan Kirim'].map((item, i) => <button key={item} className={i === 0 ? 'dash-nav-item selected' : 'dash-nav-item'} onClick={() => { if (i === 1) onNavigate('/factory/map'); else if (i === 2) onNavigate('/factory/batches'); else if (i === 3) onNavigate('/factory/schedule'); }}>{item}{i === 1 && <span className="nav-count">7</span>}</button>)}
+        {['Ringkasan', 'Peta Toko', 'Buat Batch & QR', 'Jadwalkan Kirim'].map((item, i) => <button key={item} className={i === 0 ? 'dash-nav-item selected' : 'dash-nav-item'} onClick={() => { if (i === 1) onNavigate('/factory/map'); else if (i === 2) onNavigate('/factory/batches'); else if (i === 3) onNavigate('/factory/schedule'); else onNavigate('/factory'); }}>{item}{i === 1 && <span className="nav-count">7</span>}</button>)}
       </nav>
       <div className="dash-actions"><button className="circle-action" aria-label="Cari" onClick={() => announce('Pencarian toko siap')}><Glyph name="search" size={15}/></button><button className="circle-action notification-action" aria-label="Notifikasi" onClick={() => announce('Tidak ada notifikasi baru')}><Glyph name="bell" size={15}/><i/></button><button className="avatar" aria-label="Keluar" title="Keluar" onClick={onLogout}>BS</button></div>
     </header>

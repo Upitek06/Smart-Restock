@@ -1,92 +1,74 @@
 import { useState } from 'react';
 import '../assets/css/login.css';
+import '../assets/css/LoginCharacter.css';
+import loginCharacter from '../assets/images/Login.png';
+import registerCharacter from '../assets/images/Register.png';
+import forgotCharacter from '../assets/images/Lupa-password.png';
+import resetCharacter from '../assets/images/Password-Baru.png';
 
-const Icon = ({ name, size = 20, ...props }) => {
+const Icon = ({ name, size = 16 }) => {
   const paths = {
-    leaf: <><path d="M20.8 3.2C12.5 2.6 5.3 5.4 4 11.1c-.7 3 1.3 5.5 4.3 5.2 5.7-.5 9.4-6.6 12.5-13.1Z"/><path d="M3 21c2.5-5.7 6.4-8.8 11.4-11.7"/></>,
-    arrow: <><path d="M7 17 17 7"/><path d="M7 7h10v10"/></>,
+    leaf: <><path d="M20.5 3.5C12 3 5 6 4 12c-.5 3 1.7 5 4.5 4.5 5-.8 9-6.5 12-13Z"/><path d="M3 21c3-6 6-9 12-12"/></>,
+    mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></>,
+    lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></>,
     eye: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></>,
-    eyeOff: <><path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.5 0 10 6 10 6a15.6 15.6 0 0 1-3.1 3.6M6.2 6.8C3.5 8.5 2 12 2 12s3.5 6 10 6c1.1 0 2.1-.2 3-.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></>,
-    factory: <><path d="M3 21V8l6 3V8l6 3V5h6v16H3Z"/><path d="M7 15h2m3 0h2m3 0h2m-12 3h2m3 0h2m3 0h2"/></>,
-    store: <><path d="M3 10V5h18v5M4 10v10h16V10"/><path d="M2 10a3 3 0 0 0 5 2.2A3 3 0 0 0 12 12a3 3 0 0 0 5 0 3 3 0 0 0 5-2"/><path d="M9 20v-5h6v5"/></>,
-    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></>,
-    mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
-    lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></>,
+    back: <><path d="M19 12H5m7 7-7-7 7-7"/></>,
+    person: <><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></>,
     check: <path d="m5 12 4 4L19 6"/>,
   };
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...props}>{paths[name]}</svg>;
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 };
 
-export default function LoginPage({ onLogin }) {
-  const [role, setRole] = useState('factory');
+function Brand() { return <div className="auth-brand"><span><Icon name="leaf" size={17}/></span> SegarTrack</div>; }
+function GreenScene({ mode }) {
+  const characterAssets = { login: loginCharacter, register: registerCharacter, forgot: forgotCharacter, reset: resetCharacter };
+  return <div className={`auth-scene scene-${mode}`} aria-hidden="true"><div className="scene-sun"/><i className="scene-leaf leaf-a"/><i className="scene-leaf leaf-b"/><i className="scene-leaf leaf-c"/><div className="scene-cloud cloud-a"/><div className="scene-cloud cloud-b"/><img className="character-image" src={characterAssets[mode] || loginCharacter} alt=""/><div className="scene-grass grass-a"/><div className="scene-grass grass-b"/></div>;
+}
+
+export default function LoginPage({ mode = 'login', role = 'factory', onNavigate, onLogin }) {
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
-  const [notice, setNotice] = useState('');
-
-  function handleSubmit(event) {
+  const [confirm, setConfirm] = useState('');
+  const [show, setShow] = useState(false);
+  const [via, setVia] = useState('email');
+  const [message, setMessage] = useState('');
+  const configs = {
+    login: { title: <>Masuk untuk cek<br/>kesegaran susu setiap hari.</>, card: 'Masuk', sub: 'Belum punya akun?', link: 'Daftar sekarang' },
+    register: { title: <>Buat akun dan temukan<br/>stok segar terdekat.</>, card: 'Daftar', sub: 'Sudah punya akun?', link: 'Masuk' },
+    forgot: { title: <>Atur ulang sandi tanpa repot.</>, card: 'Lupa Kata Sandi', sub: 'Sudah ingat kata sandi?', link: 'Masuk sekarang' },
+    reset: { title: <>Amankan akunmu<br/>dengan sandi baru.</>, card: 'Buat Kata Sandi Baru' },
+  };
+  const config = configs[mode] || configs.login;
+  const submit = (event) => {
     event.preventDefault();
-    onLogin(role);
-  }
-
-  return (
-    <main className="login-page">
-      <section className="story-panel" aria-label="Tentang JalurStok">
-        <div className="story-inner">
-          <a className="brand" href="#top" aria-label="JalurStok, beranda">
-            <span className="brand-mark"><Icon name="leaf" size={23}/></span>
-            <span>JalurStok<span className="brand-dot">.</span></span>
-          </a>
-
-          <div className="story-copy">
-            <div className="eyebrow"><span className="live-dot"/> RANTAI PASOK LEBIH CERDAS</div>
-            <h1>Yang segar,<br/><em>jangan sampai</em><br/>terbuang.</h1>
-            <p>Hubungkan pabrik dan toko untuk menjaga pangan segar tetap bergerak ke tempat yang membutuhkannya.</p>
-          </div>
-
-          <div className="insight-card">
-            <div className="insight-heading"><span className="insight-icon"><Icon name="leaf" size={17}/></span><span>Potensi dampak bulanan</span><span className="insight-arrow"><Icon name="arrow" size={16}/></span></div>
-            <div className="insight-value">Rp3,99<span>jt</span><small>hemat</small></div>
-            <div className="insight-bottom"><span><span className="mini-dot green"/> Klaster 10 toko</span><span className="insight-line"><i/></span><b>−61%</b></div>
-          </div>
-          <div className="story-foot"><span><Icon name="shield" size={15}/> Data transparan, keputusan tetap di tangan Anda.</span><span>Dirancang untuk UMKM Indonesia</span></div>
-        </div>
-        <div className="decor-orbit orbit-one"/><div className="decor-orbit orbit-two"/><div className="decor-leaf leaf-one">✳</div><div className="decor-leaf leaf-two">✳</div>
-      </section>
-
-      <section className="form-panel" id="top">
-        <div className="mobile-brand brand"><span className="brand-mark"><Icon name="leaf" size={23}/></span><span>JalurStok<span className="brand-dot">.</span></span></div>
-        <div className="form-wrap">
-          <div className="form-topline"><span>SELAMAT DATANG KEMBALI</span><span className="secure-label"><Icon name="shield" size={15}/> Akses aman</span></div>
-          <h2>Masuk ke akunmu</h2>
-          <p className="form-subtitle">Lanjutkan mengelola stok segar bersama JalurStok.</p>
-
-          <div className="role-label">MASUK SEBAGAI</div>
-          <div className="role-switch" role="tablist" aria-label="Pilih jenis akun">
-            <button type="button" role="tab" aria-selected={role === 'factory'} className={role === 'factory' ? 'role-option active' : 'role-option'} onClick={() => { setRole('factory'); setNotice(''); }}>
-              <span className="role-icon"><Icon name="factory" size={18}/></span><span><b>Pabrik</b><small>Kelola distribusi</small></span>
-            </button>
-            <button type="button" role="tab" aria-selected={role === 'seller'} className={role === 'seller' ? 'role-option active' : 'role-option'} onClick={() => { setRole('seller'); setNotice(''); }}>
-              <span className="role-icon"><Icon name="store" size={18}/></span><span><b>Penjual</b><small>Kelola toko</small></span>
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit}>
-            <label className="input-label" htmlFor="email">Email</label>
-            <div className="input-shell"><Icon name="mail" size={18}/><input id="email" type="email" autoComplete="email" placeholder="nama@perusahaan.com" value={email} onChange={e => setEmail(e.target.value)} required/></div>
-
-            <div className="password-label-row"><label className="input-label" htmlFor="password">Kata sandi</label><button className="text-button" type="button" onClick={() => setNotice('Hubungi admin organisasi untuk mengatur ulang kata sandi.')}>Lupa kata sandi?</button></div>
-            <div className="input-shell"><Icon name="lock" size={18}/><input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Masukkan kata sandi" value={password} onChange={e => setPassword(e.target.value)} required minLength={6}/><button className="icon-button" type="button" aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} onClick={() => setShowPassword(v => !v)}><Icon name={showPassword ? 'eyeOff' : 'eye'} size={19}/></button></div>
-
-            <label className="remember-row"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)}/><span className="custom-check"><Icon name="check" size={13}/></span><span>Ingat saya di perangkat ini</span></label>
-            <button className="submit-button" type="submit">Masuk ke akun <span aria-hidden="true">→</span></button>
-            {notice && <div className="notice" role="status">{notice}</div>}
-          </form>
-          <div className="signup-line">Belum punya akun? <button className="text-button" type="button" onClick={() => setNotice('Pendaftaran akun dilakukan melalui admin organisasi.')}>Hubungi admin</button></div>
-          <div className="form-footer"><span>© 2026 JalurStok</span><span><i/> Sistem beroperasi normal</span></div>
-        </div>
-      </section>
-    </main>
-  );
+    if (mode === 'login') onLogin(role);
+    else if (mode === 'register') setMessage('Akun berhasil dibuat. Silakan masuk untuk melanjutkan.');
+    else if (mode === 'forgot') { setMessage('Tautan reset sudah dikirim. Periksa email atau WhatsApp kamu.'); }
+    else if (password !== confirm) setMessage('Konfirmasi kata sandi belum sama.');
+    else { setMessage('Kata sandi berhasil diperbarui. Silakan masuk kembali.'); }
+  };
+  const field = (label, value, setter, placeholder, type = 'text', icon = 'person', autoComplete) => <label className="auth-field"><span className="sr-only">{label}</span><span className="field-icon"><Icon name={icon}/></span><input type={type} placeholder={placeholder} value={value} onChange={e => setter(e.target.value)} autoComplete={autoComplete} required minLength={type === 'password' ? 8 : undefined}/>{type === 'password' && <button type="button" className="field-eye" onClick={() => setShow(!show)} aria-label="Tampilkan kata sandi"><Icon name="eye"/></button>}</label>;
+  return <main className="auth-page"><aside className="auth-desktop-intro"><Brand/><div className="desktop-intro-copy"><span>SEGARTRACK · TEMAN KESEHARIANMU</span><h2>Kesegaran susu,<br/><em>lebih mudah dipantau.</em></h2><p>Pindai kode QR untuk cek informasi produk dan temukan warung dengan stok segar di sekitarmu.</p><div className="desktop-benefits"><span><i>✓</i> Informasi kesegaran jelas</span><span><i>✓</i> Warung segar terdekat</span><span><i>✓</i> Riwayat botol tersimpan</span></div></div><div className="desktop-illustration"><GreenScene mode={mode}/><span>Segar sampai ke rumah.</span></div><small className="desktop-copyright">© 2026 SegarTrack · Dibuat untuk keluarga Indonesia</small></aside><section className="auth-card">
+    <header className="auth-header"><Brand/>{mode !== 'login' && <button className="auth-back" onClick={() => onNavigate(mode === 'reset' ? '/forgot-password' : '/login')}><Icon name={mode === 'reset' ? 'back' : 'back'} size={12}/>{mode === 'reset' ? 'Kembali' : 'Masuk'}</button>}</header>
+    <h1 className="auth-heading">{config.title}</h1><GreenScene mode={mode}/>
+    <section className="auth-form-card"><div className="auth-notch"/><h2>{config.card}</h2>
+      {mode === 'forgot' && <><p>Pilih cara pemulihan akun untuk menerima tautan atau kode verifikasi.</p><div className="recovery-tabs"><button type="button" className={via === 'email' ? 'selected' : ''} onClick={() => setVia('email')}>✉ Via Email</button><button type="button" className={via === 'whatsapp' ? 'selected' : ''} onClick={() => setVia('whatsapp')}>▣ Via WhatsApp / HP</button></div></>}
+      {mode === 'reset' && <p>Gunakan kombinasi huruf dan angka yang mudah diingat.</p>}
+      <form onSubmit={submit}>
+        {mode === 'login' && <div className="login-role-picker" aria-label="Pilih tipe akun">{[['factory','Pabrik'],['seller','Penjual'],['buyer','Pembeli']].map(([value,label]) => <button type="button" key={value} aria-pressed={role === value} className={role === value ? 'active' : ''} onClick={() => onNavigate(value === 'factory' ? '/login/factory' : `/login/${value}`)}>{label}</button>)}</div>}
+        {mode === 'register' && field('Nama lengkap', name, setName, 'Nama lengkap', 'text', 'person', 'name')}
+        {(mode === 'login' || mode === 'register' || mode === 'forgot') && field(via === 'whatsapp' && mode === 'forgot' ? 'Nomor HP' : 'Email', email, setEmail, via === 'whatsapp' && mode === 'forgot' ? '08xx xxxx xxxx' : 'nama@email.com', via === 'whatsapp' && mode === 'forgot' ? 'tel' : 'email', 'mail', mode === 'login' ? 'username' : 'email')}
+        {(mode === 'login' || mode === 'register' || mode === 'reset') && field(mode === 'reset' ? 'Kata sandi baru' : 'Kata sandi', password, setPassword, mode === 'reset' ? 'Kata sandi baru' : 'Kata sandi', show ? 'text' : 'password', 'lock', mode === 'login' ? 'current-password' : 'new-password')}
+        {mode === 'reset' && <div className="password-hint"><span>Min. 8 karakter</span><span>Huruf & angka</span><small>Belum diisi</small></div>}
+        {mode === 'reset' && field('Ulangi kata sandi baru', confirm, setConfirm, 'Ulangi kata sandi baru', show ? 'text' : 'password', 'lock', 'new-password')}
+        {mode === 'login' && <div className="auth-options"><label><input type="checkbox"/> Ingat saya</label><button type="button" className="auth-text-link" onClick={() => onNavigate('/forgot-password')}>Lupa kata sandi?</button></div>}
+        {mode === 'register' && <label className="auth-check"><input type="checkbox" required/> Saya setuju syarat & ketentuan</label>}
+        <button className="auth-submit" type="submit">{mode === 'login' ? 'Masuk' : mode === 'register' ? 'Buat Akun' : mode === 'forgot' ? 'Kirim Tautan Reset' : 'Simpan Kata Sandi'}</button>
+      </form>
+      {message && <div className="auth-message" role="status">{message}</div>}
+      {config.sub && <div className="auth-switch">{config.sub} <button className="auth-text-link" onClick={() => onNavigate(mode === 'login' ? '/register' : '/login')}>{config.link}</button></div>}
+      {mode === 'login' && <><div className="auth-divider">Atau lanjutkan dengan</div><div className="social-row"><button type="button" onClick={() => setMessage('Login Apple belum tersedia untuk akun demo ini.')}>● Apple</button><button type="button" onClick={() => setMessage('Login Google belum tersedia untuk akun demo ini.')}><b>G</b> Google</button></div></>}
+    </section>
+  </section></main>;
 }
