@@ -14,7 +14,11 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => {
     daily.stop();
     app.locals.close();
-    server.close(() => pool.end());
+    // Tunggu agent selesai menulis sebelum koneksi database ditutup.
+    server.close(async () => {
+      await app.locals.agent.idle();
+      await pool.end();
+    });
     server.closeAllConnections();
   });
 }
