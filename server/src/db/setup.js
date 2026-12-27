@@ -15,6 +15,9 @@ export async function setup() {
     await db.query(`DROP TABLE IF EXISTS agent_actions_log, store_context_memory, redistributions,
       shipments, stock_events, store_inventory_batches, batches, products, users, stores CASCADE`);
     await db.query(schema);
+    // Akun dibuat ulang, jadi sesi login lama harus hilang.
+    const { rows: [sesi] } = await db.query(`SELECT to_regclass('session') AS ada`);
+    if (sesi.ada) await db.query('DELETE FROM session');
     await seed(db, { password: process.env.SEED_PASSWORD });
     await db.query('COMMIT');
   } catch (e) {

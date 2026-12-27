@@ -1,0 +1,52 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { pool } from '../db/pool.js';
+import { lockStores, tx } from '../db/tx.js';
+import { requireAuth } from '../middleware/auth.js';
+import { ApiError, conflict, idParam, notFound, parse } from '../middleware/error.js';
+import { hariIni } from '../services/dates.js';
+import { addStock, recordEvent } from '../services/stock.js';
+import { matchesBatch, scanBody } from '../services/scan.js';
+
+// qty boleh lebih kecil dari yang dikirim, misalnya ada botol pecah di jalan.
+const receiveBody = scanBody({ qty: z.number().int().min(1).optional() });
+
+export const shipmentsRouter = Router();
+
+shipmentsRouter.get('/', requireAuth(), async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT h.id, b.batch_code, h.store_id, s.name AS store_name, h.qty, b.expired_at, h.status
+     FROM shipments h JOIN batches b ON b.id = h.batch_id JOIN stores s ON s.id = h.store_id
+     WHERE $1::int IS NULL OR h.store_id = $1 ORDER BY h.id DESC LIMIT 200`,
+    [req.user.store_id],
+  );
+  res.json({ shipments: rows });
+});
+
+shipmentsRouter.post('/:id/receive', requireAuth('TOKO'), async (req, res) => {
+  const id = idParam(req.params.id);
+  const body = parse(receiveBody, req.body);
+  const storeId = req.user.store_id;
+  const result = await tx(async (db) => {
+    await lockStores(db, storeId);
+    const { rows: [h] } = await db.query(
+      `SELECT h.id, h.status, h.qty, h.batch_id, b.batch_code, b.qr_token, b.expired_at
+       FROM shipments h JOIN batches b ON b.id = h.batch_id
+       WHERE h.id = $1 AND h.store_id = $2 FOR UPDATE OF h`,
+      [id, storeId],
+    );
+    if (!h) throw notFound('Kiriman tidak ada');
+    if (h.status !== 'SHIPPED') throw conflict('ALREADY_RECEIVED', 'Kiriman ini sudah diterima');
+    if (!matchesBatch(body, h)) throw conflict('QR_MISMATCH', 'QR atau kode batch tidak cocok dengan kiriman ini');
+    if (h.expired_at < hariIni()) throw conflict('BATCH_EXPIRED', 'Batch sudah lewat kedaluwarsa. Hubungi pabrik.');
+    const qty = body.qty ?? h.qty;
+    if (qty > h.qty) throw new ApiError(400, 'VALIDATION', `Jumlah diterima tidak boleh lebih dari ${h.qty}`);
+
+    await db.query(`UPDATE shipments SET status = 'RECEIVED', received_at = now() WHERE id = $1`, [id]);
+    await addStock(db, storeId, h.batch_id, qty);
+    await recordEvent(db, { type: 'DITERIMA', storeId, batchId: h.batch_id, qty, userId: req.user.id });
+    return { id: h.id, status: 'RECEIVED', batch_code: h.batch_code, qty, expired_at: h.expired_at };
+  });
+  await req.app.locals.stockChanged([storeId], 'DITERIMA');
+  res.json(result);
+});

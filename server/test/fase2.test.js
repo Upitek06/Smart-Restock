@@ -13,6 +13,7 @@ await writeFile(join(clientDir, 'index.html'), '<div id="root">JalurStok</div>')
 describe('Fase 2: kerangka server', () => {
   const app = createApp({ clientDir });
   after(async () => {
+    app.locals.close();
     await pool.end();
     await rm(clientDir, { recursive: true, force: true });
   });
