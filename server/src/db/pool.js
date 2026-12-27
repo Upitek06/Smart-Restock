@@ -13,3 +13,7 @@ export const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
   options: '-c TimeZone=Asia/Jakarta',
 });
+
+// Database restart atau jaringan putus: tanpa ini proses Node langsung mati.
+// Pool membuang koneksi yang rusak dan membuat yang baru saat diperlukan.
+pool.on('error', (e) => console.error('Koneksi database putus:', e.message));

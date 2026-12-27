@@ -16,7 +16,7 @@ export function createHub() {
       });
       res.write(': tersambung\n\n');
       clients.add(res);
-      req.on('close', () => clients.delete(res));
+      res.on('close', () => clients.delete(res));
     },
     broadcast(event, data) {
       send(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);

@@ -1,6 +1,6 @@
 // Halaman pembeli: siapa pun yang memindai QR botol. Jumlah stok tidak pernah ditampilkan.
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { pool } from '../db/pool.js';
 import { ApiError, notFound } from '../middleware/error.js';
 import { hariIni, selisihHari } from '../services/dates.js';

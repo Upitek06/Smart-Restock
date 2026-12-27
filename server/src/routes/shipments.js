@@ -34,7 +34,7 @@ shipmentsRouter.post('/', requireAuth('PABRIK'), async (req, res) => {
   const id = await tx(async (db) => {
     // Baris batch dikunci supaya dua pengiriman bersamaan tidak melebihi total produksi.
     const { rows: [batch] } = await db.query(
-      'SELECT total_qty, expired_at FROM batches WHERE id = $1 FOR UPDATE', [batch_id],
+      'SELECT total_qty, expired_at FROM batches WHERE id = $1 FOR NO KEY UPDATE', [batch_id],
     );
     if (!batch) throw notFound('Batch tidak ada');
     if (batch.expired_at < hariIni()) throw conflict('BATCH_EXPIRED', 'Batch sudah kedaluwarsa');

@@ -19,7 +19,11 @@ monitoringRouter.get('/map/stores', requireAuth('PABRIK'), async (req, res) => {
   res.json({ stores: rows });
 });
 
-monitoringRouter.get('/stream', requireAuth('PABRIK'), (req, res) => req.app.locals.hub.add(req, res));
+monitoringRouter.get('/stream', requireAuth('PABRIK'), (req, res) => {
+  // Sambungan panjang: jangan simpan ulang sesi saat ditutup (bisa terjadi saat database sudah ditutup).
+  req.session = null;
+  req.app.locals.hub.add(req, res);
+});
 
 monitoringRouter.post('/admin/recompute', requireAuth('PABRIK'), async (req, res) => {
   res.json({ updated: await req.app.locals.recalcAll('MANUAL') });

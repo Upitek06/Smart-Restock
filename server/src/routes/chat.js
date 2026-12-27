@@ -1,6 +1,6 @@
 // Catatan toko lewat chat. AI hanya membuat draf; baru berlaku setelah toko mengonfirmasi.
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { pool } from '../db/pool.js';
 import { requireAuth } from '../middleware/auth.js';

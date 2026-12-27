@@ -30,10 +30,18 @@ export function idParam(value) {
   return result.data;
 }
 
-export function errorHandler(err, req, res, _next) {
+export function errorHandler(err, req, res, next) {
+  // Jawaban sudah terlanjur dikirim: serahkan ke Express, jangan kirim dua kali.
+  if (res.headersSent) return next(err);
   let e = err;
   if (err.type === 'entity.parse.failed') e = new ApiError(400, 'VALIDATION', 'JSON tidak valid');
   else if (err.type === 'entity.too.large') e = new ApiError(413, 'VALIDATION', 'Isian terlalu besar');
+  // Bentrok kunci unik, misalnya event_id yang sama datang bersamaan dari dua toko.
+  else if (err.code === '23505') e = new ApiError(409, 'CONFLICT', 'Data yang sama sudah tercatat');
+  // Error bawaan Express, misalnya alamat URL yang rusak.
+  else if (err.status >= 400 && err.status < 500 && !(err instanceof ApiError)) {
+    e = new ApiError(err.status, 'VALIDATION', 'Permintaan tidak valid');
+  }
   if (!(e instanceof ApiError)) {
     console.error(err);
     e = new ApiError(500, 'INTERNAL', 'Terjadi kesalahan di server');
