@@ -1,16 +1,20 @@
+import cron from 'node-cron';
 import { createApp } from './src/app.js';
 import { pool } from './src/db/pool.js';
 
-const port = Number(process.env.PORT) || 3000;
 const app = createApp();
+const port = Number(process.env.PORT) || 3000;
 const server = app.listen(port, () => console.log(`JalurStok jalan di http://localhost:${port}`));
+
+const recalc = () => app.locals.recalcAll().catch((e) => console.error('Hitung ulang gagal:', e.message));
+recalc(); // server bisa saja mati saat jadwal tengah malam terlewat
+const daily = cron.schedule('5 0 * * *', recalc, { timezone: 'Asia/Jakarta' });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => {
-    server.close(() => {
-      app.locals.close();
-      pool.end();
-    });
+    daily.stop();
+    app.locals.close();
+    server.close(() => pool.end());
     server.closeAllConnections();
   });
 }

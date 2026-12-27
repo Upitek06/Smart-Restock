@@ -8,8 +8,11 @@ import { errorHandler, notFound } from './middleware/error.js';
 import { authRouter } from './routes/auth.js';
 import { eventsRouter } from './routes/events.js';
 import { miscRouter } from './routes/misc.js';
+import { monitoringRouter } from './routes/monitoring.js';
 import { shipmentsRouter } from './routes/shipments.js';
 import { storesRouter } from './routes/stores.js';
+import { createHub } from './services/sse.js';
+import { recalcStores } from './services/status.js';
 
 const DEFAULT_CLIENT_DIR = resolve(import.meta.dirname, '../../client/dist');
 const PgStore = connectPgSimple(session);
@@ -40,13 +43,32 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR } = {}) {
   });
   app.use(express.json({ limit: '20kb' }));
 
+  const hub = createHub();
+  app.locals.hub = hub;
+
+  async function recalc(storeIds) {
+    const pins = await recalcStores(storeIds);
+    pins.forEach((pin) => hub.broadcast('MAP_PIN_UPDATED', pin));
+    return pins.length;
+  }
+  app.locals.recalcAll = () => recalc(null);
   // Dipanggil setelah stok berubah dan transaksinya sudah tersimpan.
-  app.locals.stockChanged = async () => {};
+  // Gagal hitung ulang tidak boleh membuat penjualan terlihat gagal.
+  app.locals.stockChanged = async (storeIds) => {
+    try {
+      await recalc(storeIds);
+    } catch (e) {
+      console.error('Gagal menghitung ulang status:', e);
+    }
+  };
 
   app.use('/api', miscRouter);
 
   const sessionStore = new PgStore({ pool, createTableIfMissing: true });
-  app.locals.close = () => sessionStore.close();
+  app.locals.close = () => {
+    hub.close();
+    sessionStore.close();
+  };
   app.use(
     '/api',
     session({
@@ -67,6 +89,7 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR } = {}) {
   app.use('/api/events', eventsRouter);
   app.use('/api/shipments', shipmentsRouter);
   app.use('/api/stores', storesRouter);
+  app.use('/api', monitoringRouter);
   app.use('/api', (req, res, next) => next(notFound('Endpoint tidak ada')));
 
   // Frontend hasil `vite build` disajikan dari server yang sama (satu domain).
