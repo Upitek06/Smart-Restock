@@ -23,7 +23,7 @@ batchesRouter.use(requireAuth('PABRIK'));
 
 batchesRouter.get('/', async (req, res) => {
   const { rows } = await pool.query(
-    `SELECT b.id, b.batch_code, b.product_id, p.name AS product, b.produced_at, b.expired_at, b.total_qty, b.qr_token,
+    `SELECT b.id, b.batch_code, b.product_id, p.name AS product, b.produced_at, b.expired_at, b.created_at, b.total_qty, b.qr_token,
             coalesce(h.shipped_qty, 0)::int AS shipped_qty
      FROM batches b JOIN products p ON p.id = b.product_id
      LEFT JOIN (
@@ -50,5 +50,6 @@ batchesRouter.post('/', async (req, res) => {
     if (existing) throw conflict('DUPLICATE_BATCH_CODE', 'Kode batch sudah dipakai');
     throw conflict('CONFLICT', 'Produk tidak ditemukan');
   }
+  req.app.locals.hub.broadcast('TRACEABILITY_UPDATED', { batch_code });
   res.status(201).json({ id: row.id, batch_code, qr_token });
 });

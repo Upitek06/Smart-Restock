@@ -18,8 +18,12 @@ const registration = z.object({
   password: z.string().min(8).max(200),
   store_name: z.string().trim().min(2).max(160).optional(),
   address: z.string().trim().max(300).optional(),
+  lat: z.number().min(-90).max(90).optional(),
+  lon: z.number().min(-180).max(180).optional(),
 }).refine((value) => value.role !== 'TOKO' || !!value.store_name, {
   path: ['store_name'], message: 'Nama warung wajib diisi',
+}).refine((value) => (value.lat === undefined) === (value.lon === undefined), {
+  path: ['lat'], message: 'Koordinat lokasi harus dikirim berpasangan',
 });
 
 export function authRouter() {
@@ -50,8 +54,9 @@ export function authRouter() {
       let storeId = null;
       if (body.role === 'TOKO') {
         const { rows: [store] } = await client.query(
-          `INSERT INTO stores(name, address, lat, lon) VALUES ($1, $2, -6.595, 106.79) RETURNING id`,
-          [body.store_name, body.address ?? ''],
+          `INSERT INTO stores(name, address, lat, lon)
+           VALUES ($1, $2, coalesce($3, -6.595), coalesce($4, 106.79)) RETURNING id`,
+          [body.store_name, body.address ?? '', body.lat ?? null, body.lon ?? null],
         );
         storeId = store.id;
       }

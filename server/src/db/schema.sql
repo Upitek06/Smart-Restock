@@ -46,6 +46,7 @@ CREATE TABLE batches (
   produced_at  DATE NOT NULL,
   expired_at   DATE NOT NULL,
   qr_token     TEXT NOT NULL UNIQUE,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   total_qty    INT NOT NULL CHECK (total_qty > 0),
   CHECK (expired_at > produced_at)
 );
@@ -84,6 +85,7 @@ CREATE TABLE shipments (
   store_id     INT NOT NULL REFERENCES stores(id),
   qty          INT NOT NULL CHECK (qty > 0),
   status       TEXT NOT NULL DEFAULT 'SHIPPED' CHECK (status IN ('SHIPPED','RECEIVED')),
+  received_qty INT CHECK (received_qty IS NULL OR (received_qty > 0 AND received_qty <= qty)),
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   received_at  TIMESTAMPTZ
 );

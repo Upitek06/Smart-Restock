@@ -44,8 +44,32 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, on
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState('');
   const [storeAddress, setStoreAddress] = useState('');
+  const [storeLocation, setStoreLocation] = useState(null);
+  const [locationBusy, setLocationBusy] = useState(false);
+  const [locationMessage, setLocationMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const current = config[mode] || config.login;
+
+  function captureStoreLocation() {
+    if (!navigator.geolocation) {
+      setLocationMessage('Browser ini tidak menyediakan lokasi perangkat.');
+      return;
+    }
+    setLocationBusy(true);
+    setLocationMessage('Meminta lokasi perangkat…');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setStoreLocation({ lat: coords.latitude, lon: coords.longitude });
+        setLocationMessage('Lokasi perangkat siap disimpan untuk peta.');
+        setLocationBusy(false);
+      },
+      (error) => {
+        setLocationMessage(error.code === 1 ? 'Izin lokasi ditolak. Pendaftaran tetap bisa dilanjutkan.' : 'Lokasi belum tersedia. Pendaftaran tetap bisa dilanjutkan.');
+        setLocationBusy(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  }
 
   async function submit(event) {
     event.preventDefault();
@@ -64,7 +88,7 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, on
     if (mode === 'register') {
       setBusy(true);
       try {
-        const { user } = await post('/auth/register', { role: 'TOKO', full_name: ownerName, store_name: shopName, phone: contact, email, address: storeAddress, password });
+        const { user } = await post('/auth/register', { role: 'TOKO', full_name: ownerName, store_name: shopName, phone: contact, email, address: storeAddress, password, ...(storeLocation || {}) });
         onRegistered?.(user);
       } catch (error) { setMessage(error.message || 'Pendaftaran gagal.'); }
       finally { setBusy(false); }
@@ -99,6 +123,7 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, on
         {mode === 'register' && <>
           {field({ label: 'Email', placeholder: 'Email untuk login', value: email, onChange: setEmail, icon: 'mail', type: 'email', autoComplete: 'email' })}
           {field({ label: 'Alamat warung', placeholder: 'Alamat warung', value: storeAddress, onChange: setStoreAddress, icon: 'store', autoComplete: 'street-address' })}
+          <div className="seller-auth-location-control"><button type="button" onClick={captureStoreLocation} disabled={locationBusy}>{locationBusy ? 'Mengambil lokasi…' : storeLocation ? 'Perbarui lokasi peta' : 'Tambahkan lokasi ke peta'}</button>{locationMessage&&<small role="status">{locationMessage}</small>}</div>
           {field({ label: 'Nomor WhatsApp', placeholder: 'Nomor WhatsApp', value: contact, onChange: setContact, icon: 'phone', type: 'tel', autoComplete: 'tel' })}
         </>}
         {mode === 'forgot' && field({ label: 'Nomor WhatsApp atau email', placeholder: 'Nomor WhatsApp atau Email', value: contact, onChange: setContact, icon: 'mail', autoComplete: 'username' })}

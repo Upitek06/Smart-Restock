@@ -25,6 +25,7 @@ import FactoryDashboardPage from '../pages/factory/FactoryDashboardPage.jsx';
 import FactoryMapPage from '../pages/factory/FactoryMapPage.jsx';
 import FactoryQrPage from '../pages/factory/FactoryQrPage.jsx';
 import FactorySchedulePage from '../pages/factory/FactorySchedulePage.jsx';
+import FactoryHistoryPage from '../pages/factory/FactoryHistoryPage.jsx';
 import SellerDashboardPage from '../pages/seller/SellerDashboardPage.jsx';
 import SellerReceivePage from '../pages/seller/SellerReceivePage.jsx';
 import SellerOrderPage from '../pages/seller/SellerOrderPage.jsx';
@@ -51,6 +52,7 @@ export const appRoutes = {
   factoryMap: '/factory/map',
   factoryBatches: '/factory/batches',
   factorySchedule: '/factory/schedule',
+  factoryHistory: '/factory/history',
   sellerDashboard: '/seller',
   sellerReceive: '/seller/receive',
   sellerOrder: '/seller/order',
@@ -184,6 +186,7 @@ export default function AppRoutes() {
   if (path === appRoutes.factoryMap) return <FactoryMapPage onNavigate={navigate} onLogout={logout} user={user} />;
   if (path === appRoutes.factoryBatches) return <FactoryQrPage onNavigate={navigate} onLogout={logout} user={user} />;
   if (path === appRoutes.factorySchedule) return <FactorySchedulePage onNavigate={navigate} onLogout={logout} user={user} />;
+  if (path === appRoutes.factoryHistory) return <FactoryHistoryPage onNavigate={navigate} onLogout={logout} user={user} />;
   if (path === appRoutes.sellerDashboard) return <SellerDashboardPage onNavigate={navigate} onLogout={logout} user={user} />;
   if (path === appRoutes.sellerReceive) return <SellerReceivePage onNavigate={navigate} onLogout={logout} user={user} />;
   if (path === appRoutes.sellerOrder) return <SellerOrderPage onNavigate={navigate} onLogout={logout} user={user} />;

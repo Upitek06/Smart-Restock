@@ -24,6 +24,7 @@ import { accountRouter } from './routes/account.js';
 import { buyerRouter } from './routes/buyer.js';
 import { restockRouter } from './routes/restock.js';
 import { productsRouter } from './routes/products.js';
+import { traceabilityRouter } from './routes/traceability.js';
 
 const DEFAULT_CLIENT_DIR = resolve(import.meta.dirname, '../../client/dist');
 const PgStore = connectPgSimple(session);
@@ -118,6 +119,7 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, ai = createAi() } = 
   app.use('/api/chat', chatRouter());
   app.use('/api/brief', briefRouter);
   app.use('/api/agent', agentRouter);
+  app.use('/api/traceability', traceabilityRouter);
   app.use('/api/batches', batchesRouter);
   app.use('/api/products', productsRouter);
   app.use('/api', monitoringRouter);

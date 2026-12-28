@@ -16,7 +16,7 @@ export const shipmentsRouter = Router();
 shipmentsRouter.get('/', requireAuth('TOKO', 'PABRIK'), async (req, res) => {
   const { rows } = await pool.query(
     `SELECT h.id, b.batch_code, b.qr_token, p.name AS product, h.store_id, s.name AS store_name,
-            h.qty, b.expired_at, h.status, h.created_at, h.received_at
+            h.qty, h.received_qty, b.expired_at, h.status, h.created_at, h.received_at
      FROM shipments h JOIN batches b ON b.id = h.batch_id JOIN products p ON p.id = b.product_id JOIN stores s ON s.id = h.store_id
      WHERE $1::int IS NULL OR h.store_id = $1 ORDER BY h.id DESC LIMIT 200`,
     [req.user.store_id],
@@ -55,6 +55,7 @@ shipmentsRouter.post('/', requireAuth('PABRIK'), async (req, res) => {
   });
   // Barang dalam perjalanan ikut dihitung saat menilai daya serap toko.
   await req.app.locals.stockChanged([store_id], 'DIKIRIM_PABRIK');
+  req.app.locals.hub.broadcast('TRACEABILITY_UPDATED', { batch_id, store_id });
   res.status(201).json({ id, status: 'SHIPPED' });
 });
 
@@ -77,11 +78,12 @@ shipmentsRouter.post('/:id/receive', requireAuth('TOKO'), async (req, res) => {
     const qty = body.qty ?? h.qty;
     if (qty > h.qty) throw new ApiError(400, 'VALIDATION', `Jumlah diterima tidak boleh lebih dari ${h.qty}`);
 
-    await db.query(`UPDATE shipments SET status = 'RECEIVED', received_at = now() WHERE id = $1`, [id]);
+    await db.query(`UPDATE shipments SET status = 'RECEIVED', received_at = now(), received_qty = $2 WHERE id = $1`, [id, qty]);
     await addStock(db, storeId, h.batch_id, qty);
     await recordEvent(db, { type: 'DITERIMA', storeId, batchId: h.batch_id, qty, userId: req.user.id });
     return { id: h.id, status: 'RECEIVED', batch_code: h.batch_code, qty, expired_at: h.expired_at };
   });
   await req.app.locals.stockChanged([storeId], 'DITERIMA');
+  req.app.locals.hub.broadcast('TRACEABILITY_UPDATED', { shipment_id: id, store_id: storeId });
   res.json(result);
 });

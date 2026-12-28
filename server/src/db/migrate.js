@@ -20,6 +20,19 @@ try {
   await client.query(`ALTER TABLE users ADD CONSTRAINT users_role_supported
     CHECK (role IN ('PABRIK','TOKO','PEMBELI'))`);
   await client.query('CREATE UNIQUE INDEX IF NOT EXISTS users_phone_unique ON users(phone) WHERE phone IS NOT NULL');
+  await client.query(`ALTER TABLE batches
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ`);
+  await client.query(`UPDATE batches SET created_at = produced_at::timestamp AT TIME ZONE 'Asia/Jakarta' WHERE created_at IS NULL`);
+  await client.query(`ALTER TABLE batches ALTER COLUMN created_at SET DEFAULT now()`);
+  await client.query(`ALTER TABLE batches ALTER COLUMN created_at SET NOT NULL`);
+  await client.query(`ALTER TABLE shipments
+    ADD COLUMN IF NOT EXISTS received_qty INT`);
+  await client.query(`UPDATE shipments SET received_qty = qty WHERE status = 'RECEIVED' AND received_qty IS NULL`);
+  await client.query(`DO $$ BEGIN
+    ALTER TABLE shipments ADD CONSTRAINT shipments_received_qty_valid
+      CHECK (received_qty IS NULL OR (received_qty > 0 AND received_qty <= qty));
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END $$`);
   await client.query(`CREATE TABLE IF NOT EXISTS buyer_scans (
     id BIGSERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     batch_id INT NOT NULL REFERENCES batches(id), scanned_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
