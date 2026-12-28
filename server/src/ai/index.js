@@ -5,8 +5,9 @@ import { pool } from '../db/pool.js';
 import { hariIni, selisihHari, tambahHari } from '../services/dates.js';
 import { storeStock } from '../services/stock.js';
 import * as mock from './mock.js';
+import * as nvidia from './nvidia.js';
 
-const PROVIDERS = { mock };
+const PROVIDERS = { mock, nvidia };
 const MAKS_PANGGILAN = 4;
 
 const pickOutput = z.strictObject({
@@ -83,6 +84,17 @@ export function createAi({ provider = PROVIDERS[process.env.AI_PROVIDER ?? 'mock
   async function pick(options) {
     const calls = [];
     try {
+      // Guard defensif: opsi harus berupa array dan tidak kosong (hindari crash di options[0]).
+      if (!Array.isArray(options) || options.length === 0) {
+        return {
+          candidate_id: '',
+          reason: 'Tidak ada kandidat yang tersedia untuk dipilih.',
+          needs_human_check: false,
+          used_fallback: true,
+          tool_calls: calls,
+        };
+      }
+
       const storeIds = new Set(options.flatMap((o) => [o.from_store_id, o.to_store_id]));
       const input = {
         candidates: options.map(({ candidate_id, from_store_id, to_store_id, qty, hemat, km }) =>
