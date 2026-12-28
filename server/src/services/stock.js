@@ -15,8 +15,9 @@ export async function freeStock(db, storeId, today) {
 
 export async function storeStock(db, storeId, today) {
   const { rows } = await db.query(
-    `SELECT b.id AS batch_id, b.batch_code, b.expired_at, i.qty_remaining AS qty, i.reserved_qty AS reserved
-     FROM store_inventory_batches i JOIN batches b ON b.id = i.batch_id
+    `SELECT b.id AS batch_id, b.batch_code, b.expired_at, b.product_id, p.name AS product,
+            i.qty_remaining AS qty, i.reserved_qty AS reserved
+     FROM store_inventory_batches i JOIN batches b ON b.id = i.batch_id JOIN products p ON p.id = b.product_id
      WHERE i.store_id = $1 AND i.qty_remaining > 0 ORDER BY b.expired_at, b.id`,
     [storeId],
   );

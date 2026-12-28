@@ -1,13 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { get, patch, post } from '../../api.js';
 import '../../assets/css/FactoryDashboard.css';
 
-const stores = [
-  { name: 'Toko Sumber Makmur', place: 'Cibinong · Scan 10 menit lalu', stock: '3 Dus', status: 'Kritis', tone: 'critical', action: 'Kirim 50 Dus' },
-  { name: 'Toko Jaya Abadi', place: 'Bogor Barat · Scan 20 menit lalu', stock: '6 Dus', status: 'Kritis', tone: 'critical', action: 'Kirim 40 Dus' },
-  { name: 'Toko Berkah Sentosa', place: 'Sentul · Scan 1 jam lalu', stock: '11 Dus', status: 'Menipis', tone: 'warning', action: 'Jadwalkan' },
-  { name: 'Warung Grosir Maju', place: 'Depok · Scan 2 jam lalu', stock: '14 Dus', status: 'Menipis', tone: 'warning', action: 'Jadwalkan' },
-  { name: 'Toko Sinar Baru', place: 'Bekasi Timur · Scan 3 jam lalu', stock: '16 Dus', status: 'Menipis', tone: 'warning', action: 'Jadwalkan' },
-];
+const toneFor = (status) => status === 'MERAH_KRITIS' || status === 'MERAH_OVERSTOCK_NEAR_EXP' ? 'critical'
+  : status === 'KUNING_MENIPIS' || status === 'ABU_PERLU_VERIFIKASI' ? 'warning' : 'safe';
+const labelFor = (status) => status === 'MERAH_KRITIS' ? 'Kritis' : status === 'MERAH_OVERSTOCK_NEAR_EXP' ? 'Overstok' : status === 'KUNING_MENIPIS' ? 'Menipis' : status === 'ABU_TUTUP_TERJADWAL' ? 'Tutup' : status === 'ABU_PERLU_VERIFIKASI' ? 'Perlu dicek' : 'Aman';
 
 function Glyph({ name, size = 16 }) {
   const p = {
@@ -23,10 +20,49 @@ function Glyph({ name, size = 16 }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{p[name]}</svg>;
 }
 
-export default function FactoryDashboardPage({ onNavigate, onLogout }) {
-  const [filter, setFilter] = useState('Semua (5)');
+export default function FactoryDashboardPage({ onNavigate, onLogout, user }) {
+  const [filter, setFilter] = useState('Semua');
   const [toast, setToast] = useState('');
-  const visibleStores = useMemo(() => filter.startsWith('Kritis') ? stores.filter(s => s.tone === 'critical') : filter.startsWith('Menipis') ? stores.filter(s => s.tone === 'warning') : stores, [filter]);
+  const [stores, setStores] = useState([]);
+  const [batches, setBatches] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [proposals, setProposals] = useState([]);
+  const [transfers, setTransfers] = useState([]);
+  const [logs, setLogs] = useState([]);
+  const [summary, setSummary] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function refresh() {
+    try {
+      const [mapData, batchData, orderData, briefData, proposalData, logData, transferData] = await Promise.all([
+        get('/map/stores'), get('/batches'), get('/restock-orders'), get('/brief/daily'), get('/proposals'), get('/agent/logs'), get('/redistributions'),
+      ]);
+      setStores(mapData.stores.map(store => ({
+        ...store, tone: toneFor(store.status_pin), status: labelFor(store.status_pin),
+        place: store.address || `${Number(store.lat).toFixed(3)}, ${Number(store.lon).toFixed(3)}`,
+        stock: `${store.free_stock} botol`, action: store.status_pin === 'MERAH_KRITIS' ? 'Kirim stok' : 'Buat kiriman',
+      })));
+      setBatches(batchData.batches);
+      setOrders(orderData.orders.filter(order => order.status === 'REQUESTED'));
+      setProposals(proposalData.proposals);
+      setTransfers(transferData.redistributions);
+      setLogs(logData.logs);
+      setSummary(briefData);
+      setError('');
+    } catch (requestError) { setError(requestError.message || 'Data pabrik gagal dimuat.'); }
+  }
+
+  useEffect(() => {
+    refresh();
+    const stream = new EventSource('/api/stream');
+    stream.addEventListener('MAP_PIN_UPDATED', refresh);
+    stream.addEventListener('PROPOSALS_CHANGED', refresh);
+    return () => stream.close();
+  }, []);
+  const counts = useMemo(() => ({ critical: stores.filter(s => s.tone === 'critical').length, warning: stores.filter(s => s.tone === 'warning').length, safe: stores.filter(s => s.tone === 'safe').length }), [stores]);
+  const visibleStores = useMemo(() => filter.startsWith('Kritis') ? stores.filter(s => s.tone === 'critical') : filter.startsWith('Menipis') ? stores.filter(s => s.tone === 'warning') : stores, [filter, stores]);
+  const warehouse = batches.reduce((sum, batch) => sum + Math.max(0, batch.total_qty - batch.shipped_qty), 0);
 
   function announce(message) {
     setToast(message);
@@ -34,32 +70,72 @@ export default function FactoryDashboardPage({ onNavigate, onLogout }) {
     window.__dashboardToast = window.setTimeout(() => setToast(''), 2800);
   }
 
+  async function sendToStore(store) {
+    const batch = batches.find(item => item.total_qty > item.shipped_qty);
+    if (!batch) return announce('Belum ada stok batch yang bisa dikirim. Buat batch terlebih dahulu.');
+    const qty = Math.min(batch.total_qty - batch.shipped_qty, Math.max(1, Math.ceil(Number(store.burn_rate || 1) * 7)));
+    setBusy(true);
+    try {
+      await post('/shipments', { batch_id: batch.id, store_id: store.id, qty });
+      announce(`Kiriman ${qty} unit dibuat untuk ${store.name}.`);
+      await refresh();
+    } catch (requestError) { announce(requestError.message || 'Kiriman gagal dibuat.'); }
+    finally { setBusy(false); }
+  }
+
+  async function decideOrder(orderId, status) {
+    try {
+      await patch(`/restock-orders/${orderId}`, { status });
+      await refresh();
+      announce(status === 'APPROVED' ? 'Pesanan restok disetujui.' : 'Pesanan restok ditolak.');
+    } catch (requestError) { announce(requestError.message || 'Status pesanan gagal diperbarui.'); }
+  }
+
+  async function decideProposal(id, decision) {
+    try { await post(`/proposals/${id}/decision`, { decision }); await refresh(); announce(decision === 'APPROVED' ? 'Usulan transfer disetujui.' : 'Usulan transfer ditolak.'); }
+    catch (requestError) { announce(requestError.message || 'Usulan gagal diperbarui.'); }
+  }
+
+  async function cancelTransfer(id) {
+    try { await post(`/redistributions/${id}/cancel`, {}); await refresh(); announce('Transfer dibatalkan.'); }
+    catch (requestError) { announce(requestError.message || 'Transfer gagal dibatalkan.'); }
+  }
+
+  async function recompute() {
+    try { const result = await post('/admin/recompute', {}); await refresh(); announce(`Status ${result.updated} toko dihitung ulang.`); }
+    catch (requestError) { announce(requestError.message || 'Hitung ulang gagal.'); }
+  }
+
   return <main className="factory-app">
     <header className="dash-topbar">
       <a className="dash-brand" href="#dashboard" aria-label="JalurStok"><span className="dash-brand-mark"><Glyph name="grid" size={14}/></span><span>JalurStok</span><span className="role-tag">Pabrik</span></a>
       <nav className="dash-nav" aria-label="Navigasi utama">
-        {['Ringkasan', 'Peta Toko', 'Buat Batch & QR', 'Jadwalkan Kirim'].map((item, i) => <button key={item} className={i === 0 ? 'dash-nav-item selected' : 'dash-nav-item'} onClick={() => { if (i === 1) onNavigate('/factory/map'); else if (i === 2) onNavigate('/factory/batches'); else if (i === 3) onNavigate('/factory/schedule'); else onNavigate('/factory'); }}>{item}{i === 1 && <span className="nav-count">7</span>}</button>)}
+        {['Ringkasan', 'Peta Toko', 'Buat Batch & QR', 'Jadwalkan Kirim'].map((item, i) => <button key={item} className={i === 0 ? 'dash-nav-item selected' : 'dash-nav-item'} onClick={() => { if (i === 1) onNavigate('/factory/map'); else if (i === 2) onNavigate('/factory/batches'); else if (i === 3) onNavigate('/factory/schedule'); else onNavigate('/factory'); }}>{item}{i === 1 && <span className="nav-count">{counts.critical}</span>}</button>)}
       </nav>
-      <div className="dash-actions"><button className="circle-action" aria-label="Cari" onClick={() => announce('Pencarian toko siap')}><Glyph name="search" size={15}/></button><button className="circle-action notification-action" aria-label="Notifikasi" onClick={() => announce('Tidak ada notifikasi baru')}><Glyph name="bell" size={15}/><i/></button><button className="avatar" aria-label="Keluar" title="Keluar" onClick={onLogout}>BS</button></div>
+      <div className="dash-actions"><button className="circle-action" aria-label="Cari toko" onClick={() => onNavigate('/factory/map')}><Glyph name="search" size={15}/></button><button className="circle-action notification-action" aria-label="Permintaan menunggu" onClick={() => announce(`${orders.length} pesanan restok dan ${proposals.length} usulan transfer menunggu.`)}><Glyph name="bell" size={15}/><i/></button><button className="avatar" aria-label="Keluar" title="Keluar" onClick={onLogout}>{user?.full_name?.slice(0,1)||'P'}</button></div>
     </header>
 
-    <section className="dash-heading"><div><h1>Ringkasan Stok Toko</h1><p>Pantau toko yang kehabisan stok dari hasil pindai QR dus.</p></div><div className="heading-actions"><button className="date-button" onClick={() => announce('Menampilkan data hari ini · Jabotabek')}><Glyph name="calendar" size={14}/> Hari Ini · Jabotabek</button><button className="dark-button" onClick={() => onNavigate('/factory/batches')}><Glyph name="qr" size={14}/> Batch QR</button></div></section>
+    <section className="dash-heading"><div><h1>Ringkasan Stok Toko</h1><p>{summary?.text || error || 'Status toko dari database.'}</p></div><div className="heading-actions"><button className="date-button" onClick={recompute}><Glyph name="calendar" size={14}/> Hitung Ulang</button><button className="dark-button" onClick={() => onNavigate('/factory/batches')}><Glyph name="qr" size={14}/> Batch QR</button></div></section>
 
     <section className="overview-grid">
-      <article className="metric-card"><div className="metric-top"><span>Kebutuhan Pasokan Aktif</span><span>Stok Gudang Pabrik</span></div><div className="metric-main"><strong>19 Toko</strong><span className="due-pill desktop-due">7 Kiriman Hari Ini</span><span className="due-pill mobile-due">7 Kritis</span><strong className="warehouse-amount">1.480 Dus</strong></div><div className="stock-meter"><i/><i/><i/></div><div className="legend-grid"><div><span className="legend-dot critical-dot"/><span>Stok Kritis</span><b>7 Toko</b></div><div><span className="legend-dot warning-dot"/><span>Menipis</span><b>12 Toko</b></div><div><span className="legend-dot safe-dot"/><span>Stok Aman</span><b>24 Toko</b></div></div></article>
-      <article className="priority-card"><div className="priority-top"><span>↗&nbsp; Rute Prioritas</span><small>BCH-2612-A</small></div><strong>90 Dus</strong><p>Siap dikirim ke Cibinong dan Bogor Barat untuk menjangkau toko yang stoknya di bawah 8 dus.</p><button onClick={() => onNavigate('/factory/map')}>Buka Peta Rute Toko <Glyph name="arrow" size={15}/></button></article>
+      <article className="metric-card"><div className="metric-top"><span>Kebutuhan Pasokan Aktif</span><span>Stok Gudang Pabrik</span></div><div className="metric-main"><strong>{counts.critical + counts.warning} Toko</strong><span className="due-pill desktop-due">{summary?.pending_proposals ?? 0} Usulan Menunggu</span><span className="due-pill mobile-due">{counts.critical} Kritis</span><strong className="warehouse-amount">{warehouse} Unit</strong></div><div className="stock-meter"><i/><i/><i/></div><div className="legend-grid"><div><span className="legend-dot critical-dot"/><span>Stok Kritis</span><b>{counts.critical} Toko</b></div><div><span className="legend-dot warning-dot"/><span>Menipis</span><b>{counts.warning} Toko</b></div><div><span className="legend-dot safe-dot"/><span>Stok Aman</span><b>{counts.safe} Toko</b></div></div></article>
+      <article className="priority-card"><div className="priority-top"><span>↗&nbsp; Rute Prioritas</span><small>{batches[0]?.batch_code || 'Belum ada batch'}</small></div><strong>{counts.critical} Toko Kritis</strong><p>{batches.length ? `${warehouse} unit tersedia dari ${batches.length} batch.` : 'Buat batch produksi sebelum membuat kiriman.'}</p><button onClick={() => onNavigate('/factory/map')}>Buka Peta Rute Toko <Glyph name="arrow" size={15}/></button></article>
     </section>
 
     <section className="dashboard-columns">
-      <article className="panel store-panel"><div className="panel-heading"><div><h2>Daftar Toko Butuh Kiriman</h2><p>Diurutkan dari sisa stok paling sedikit berdasarkan scan QR terakhir.</p></div><div className="filter-pills">{['Semua (5)', 'Kritis (2)', 'Menipis (3)'].map(x => <button key={x} className={filter === x ? 'filter-pill active' : 'filter-pill'} onClick={() => setFilter(x)}>{x}</button>)}</div></div><div className="store-table-wrap"><table className="store-table"><thead><tr><th>Toko & Wilayah</th><th>Sisa Stok</th><th>Status</th><th>Aksi Pabrik</th></tr></thead><tbody>{visibleStores.map(s => <tr key={s.name}><td><b>{s.name}</b><small>{s.place}</small></td><td>{s.stock}</td><td><span className={`status-badge ${s.tone}`}><i/> {s.status}</span></td><td><button className="row-action" onClick={() => announce(`${s.action} · ${s.name}`)}>{s.action}</button></td></tr>)}</tbody></table></div></article>
+      <article className="panel store-panel"><div className="panel-heading"><div><h2>Daftar Toko</h2><p>{error || 'Status dan stok diperbarui dari database.'}</p></div><div className="filter-pills">{[`Semua (${stores.length})`, `Kritis (${counts.critical})`, `Menipis (${counts.warning})`].map(x => <button key={x} className={filter.split(' (')[0] === x.split(' (')[0] ? 'filter-pill active' : 'filter-pill'} onClick={() => setFilter(x)}>{x}</button>)}</div></div><div className="store-table-wrap"><table className="store-table"><thead><tr><th>Toko & Wilayah</th><th>Sisa Stok</th><th>Status</th><th>Aksi Pabrik</th></tr></thead><tbody>{visibleStores.map(s => <tr key={s.id}><td><b>{s.name}</b><small>{s.place}</small></td><td>{s.stock}</td><td><span className={`status-badge ${s.tone}`}><i/> {s.status}</span></td><td><button className="row-action" disabled={busy || s.tone === 'safe'} onClick={() => sendToStore(s)}>{s.tone === 'safe' ? 'Aman' : s.action}</button></td></tr>)}{!visibleStores.length&&<tr><td colSpan="4">{error || 'Belum ada data toko.'}</td></tr>}</tbody></table></div></article>
 
-      <div className="right-stack"><article className="panel map-panel"><div className="panel-heading compact"><div><h2>Peta Toko Kehabisan Stok</h2><p>Sebaran titik kritis di sekitar pabrik Cibinong</p></div><button className="panel-link" onClick={() => onNavigate('/factory/map')}>Perbesar</button></div><div className="map-canvas"><svg className="route-svg" viewBox="0 0 520 170" preserveAspectRatio="none" aria-label="Peta rute distribusi"><path className="road road-main" d="M38 133 C110 105 126 84 197 101 S301 133 370 82 S445 49 494 32"/><path className="road road-side" d="M92 18 C144 63 195 43 232 87 S300 119 329 157"/><path className="route route-hot" d="M102 112 C154 106 201 84 269 84 S340 60 403 41"/><path className="route route-warm" d="M102 112 C164 117 235 131 315 136 S388 143 439 130"/><path className="route route-soft" d="M102 112 C160 75 194 58 257 47"/><circle cx="102" cy="112" r="12" className="factory-ring"/><circle cx="102" cy="112" r="5" className="factory-center"/><circle cx="269" cy="84" r="7" className="map-pin pin-critical"/><circle cx="403" cy="41" r="7" className="map-pin pin-critical"/><circle cx="439" cy="130" r="7" className="map-pin pin-warning"/><circle cx="257" cy="47" r="6" className="map-pin pin-safe"/></svg><span className="map-label factory-label">Pabrik</span><span className="map-label label-one">Jaya Abadi</span><span className="map-label label-two">Sumber Makmur</span><span className="map-label label-three">Toko Sentosa</span></div></article>
+      <div className="right-stack"><article className="panel map-panel"><div className="panel-heading compact"><div><h2>Peta Status Toko</h2><p>{stores.length} toko dari database</p></div><button className="panel-link" onClick={() => onNavigate('/factory/map')}>Perbesar</button></div><div className="map-canvas"><svg className="route-svg" viewBox="0 0 520 170" preserveAspectRatio="none" aria-label="Ringkasan status toko"><path className="road road-main" d="M38 133 C110 105 126 84 197 101 S301 133 370 82 S445 49 494 32"/><path className="road road-side" d="M92 18 C144 63 195 43 232 87 S300 119 329 157"/>{stores.slice(0,5).map((store,index)=><circle key={store.id} cx={100+index*78} cy={100-(index%2)*40} r="7" className={`map-pin ${store.tone==='critical'?'pin-critical':store.tone==='warning'?'pin-warning':'pin-safe'}`}/>)}</svg><span className="map-label factory-label">Pabrik</span><span className="map-label label-one">{stores[0]?.name||'—'}</span><span className="map-label label-two">{stores[1]?.name||'—'}</span><span className="map-label label-three">{stores[2]?.name||'—'}</span></div></article>
 
-      <article className="panel batch-panel"><div className="panel-heading compact"><div><h2>Batch QR Siap Kirim</h2></div><button className="panel-link" onClick={() => onNavigate('/factory/batches')}>Kelola</button></div><div className="batch-row"><div><b>BCH-2612-A</b><small>400 Dus · Rute Bogor & Depok</small></div><button className="batch-status blue" onClick={() => announce('312 dari 400 QR telah dipindai')}>312 / 400 Scan</button></div><div className="batch-row"><div><b>BCH-2612-B</b><small>250 Dus · Rute Bekasi</small></div><button className="batch-status green" onClick={() => announce('Batch siap dengan QR tervalidasi')}>Siap Cetak QR</button></div></article></div>
+      <article className="panel batch-panel"><div className="panel-heading compact"><div><h2>Batch QR Siap Kirim</h2></div><button className="panel-link" onClick={() => onNavigate('/factory/batches')}>Kelola</button></div>{batches.slice(0, 3).map(batch=><div className="batch-row" key={batch.id}><div><b>{batch.batch_code}</b><small>{batch.total_qty - batch.shipped_qty} dari {batch.total_qty} unit · {batch.product}</small></div><span className={`batch-status ${batch.shipped_qty ? 'blue' : 'green'}`}>{batch.shipped_qty} dikirim</span></div>)}{!batches.length&&<p className="batch-row">Belum ada batch.</p>}</article></div>
     </section>
+    <section className="dashboard-columns"><article className="panel store-panel"><div className="panel-heading"><div><h2>Pesanan Restok Warung</h2><p>Permintaan yang menunggu keputusan pabrik.</p></div></div><div className="store-table-wrap"><table className="store-table"><thead><tr><th>Warung</th><th>Jumlah</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody>{orders.map(order=><tr key={order.id}><td><b>{order.store_name}</b><small>{order.full_name}</small></td><td>{order.total_crates} unit</td><td>{new Date(order.created_at).toLocaleDateString('id-ID')}</td><td><button className="row-action" onClick={()=>decideOrder(order.id,'APPROVED')}>Setujui</button> <button className="row-action" onClick={()=>decideOrder(order.id,'REJECTED')}>Tolak</button></td></tr>)}{!orders.length&&<tr><td colSpan="4">Tidak ada pesanan menunggu.</td></tr>}</tbody></table></div></article></section>
+    <section className="dashboard-columns"><article className="panel store-panel"><div className="panel-heading"><div><h2>Usulan Redistribusi</h2><p>Keputusan usulan antar toko dari agent.</p></div></div><div className="store-table-wrap"><table className="store-table"><thead><tr><th>Dari → Ke</th><th>Batch / Jumlah</th><th>Alasan</th><th>Aksi</th></tr></thead><tbody>{proposals.map(item=><tr key={item.id}><td><b>{item.from.name} → {item.to.name}</b></td><td>{item.batch_code} · {item.qty} unit</td><td>{item.reason}</td><td><button className="row-action" onClick={()=>decideProposal(item.id,'APPROVED')}>Setujui</button> <button className="row-action" onClick={()=>decideProposal(item.id,'REJECTED')}>Tolak</button></td></tr>)}{!proposals.length&&<tr><td colSpan="4">Tidak ada usulan menunggu.</td></tr>}</tbody></table></div></article></section>
+    <section className="dashboard-columns"><article className="panel store-panel"><div className="panel-heading"><div><h2>Transfer Antar Warung</h2><p>Transfer yang sudah disetujui atau sedang dikirim.</p></div></div><div className="store-table-wrap"><table className="store-table"><thead><tr><th>Dari → Ke</th><th>Batch</th><th>Jumlah</th><th>Status</th><th>Aksi</th></tr></thead><tbody>{transfers.map(item=><tr key={item.id}><td><b>{item.from.name} → {item.to.name}</b></td><td>{item.batch_code}</td><td>{item.qty}</td><td>{item.status}</td><td>{['PROPOSED','APPROVED'].includes(item.status)&&<button className="row-action" onClick={()=>cancelTransfer(item.id)}>Batalkan</button>}</td></tr>)}{!transfers.length&&<tr><td colSpan="5">Belum ada transfer aktif.</td></tr>}</tbody></table></div></article></section>
+    <section className="dashboard-columns"><article className="panel store-panel"><div className="panel-heading"><div><h2>Aktivitas Agent</h2><p>Keputusan dan pemicu rekomendasi terbaru.</p></div></div><div className="store-table-wrap"><table className="store-table"><thead><tr><th>Waktu</th><th>Pemicu</th><th>Hasil</th><th>Mode</th></tr></thead><tbody>{logs.slice(0,8).map(log=><tr key={log.id}><td>{new Date(log.created_at).toLocaleString('id-ID')}</td><td>{log.trigger_event}</td><td>{log.decision||'Menunggu keputusan'}</td><td>{log.used_fallback?'Aturan':'AI'}</td></tr>)}{!logs.length&&<tr><td colSpan="4">Belum ada aktivitas agent.</td></tr>}</tbody></table></div></article></section>
     <nav className="mobile-factory-nav" aria-label="Navigasi pabrik">
       <button className="active" onClick={() => onNavigate('/factory')}><Glyph name="grid" size={17}/><span>Ringkas</span></button>
-      <button onClick={() => onNavigate('/factory/map')}><Glyph name="map" size={17}/><span>Peta <i>7</i></span></button>
+      <button onClick={() => onNavigate('/factory/map')}><Glyph name="map" size={17}/><span>Peta <i>{counts.critical}</i></span></button>
       <button onClick={() => onNavigate('/factory/batches')}><Glyph name="qr" size={17}/><span>Batch QR</span></button>
       <button onClick={() => onNavigate('/factory/schedule')}><Glyph name="truck" size={17}/><span>Jadwal</span></button>
     </nav>

@@ -13,10 +13,11 @@ const receiveBody = scanBody({ qty: z.number().int().min(1).optional() });
 
 export const shipmentsRouter = Router();
 
-shipmentsRouter.get('/', requireAuth(), async (req, res) => {
+shipmentsRouter.get('/', requireAuth('TOKO', 'PABRIK'), async (req, res) => {
   const { rows } = await pool.query(
-    `SELECT h.id, b.batch_code, h.store_id, s.name AS store_name, h.qty, b.expired_at, h.status
-     FROM shipments h JOIN batches b ON b.id = h.batch_id JOIN stores s ON s.id = h.store_id
+    `SELECT h.id, b.batch_code, b.qr_token, p.name AS product, h.store_id, s.name AS store_name,
+            h.qty, b.expired_at, h.status, h.created_at, h.received_at
+     FROM shipments h JOIN batches b ON b.id = h.batch_id JOIN products p ON p.id = b.product_id JOIN stores s ON s.id = h.store_id
      WHERE $1::int IS NULL OR h.store_id = $1 ORDER BY h.id DESC LIMIT 200`,
     [req.user.store_id],
   );

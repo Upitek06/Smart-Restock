@@ -70,7 +70,8 @@ export default function FactoryLoginPage({ onNavigate, onLogin }) {
 
   function submit(event) {
     event.preventDefault();
-    onLogin('factory');
+    setMessage('');
+    onLogin({ email: identifier, password }).catch(error => setMessage(error.message || 'Login gagal.'));
   }
 
   return <main className="factory-login-page">

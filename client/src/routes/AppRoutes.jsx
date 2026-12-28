@@ -30,6 +30,8 @@ import SellerReceivePage from '../pages/seller/SellerReceivePage.jsx';
 import SellerOrderPage from '../pages/seller/SellerOrderPage.jsx';
 import SellerProfilePage from '../pages/seller/SellerProfilePage.jsx';
 import OnboardingPage from '../pages/OnboardingPage.jsx';
+import PublicQrPage from '../pages/PublicQrPage.jsx';
+import { get, post } from '../api.js';
 
 export const appRoutes = {
   login: '/login',
@@ -41,6 +43,7 @@ export const appRoutes = {
   sellerRegister: '/seller/register',
   sellerForgotPassword: '/seller/forgot-password',
   buyerLogin: '/login/buyer',
+  buyerRegister: '/register/buyer',
   register: '/register',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
@@ -64,12 +67,15 @@ export const appRoutes = {
   buyerAssistant: '/buyer/assistant',
 };
 const roleLoginRoutes = [appRoutes.factoryLogin, appRoutes.sellerLogin, appRoutes.buyerLogin];
-const publicRoutes = [appRoutes.login, ...roleLoginRoutes, appRoutes.register, appRoutes.forgotPassword, appRoutes.resetPassword, appRoutes.factoryRegister, appRoutes.factoryForgotPassword, appRoutes.factoryResetPassword, appRoutes.sellerRegister, appRoutes.sellerForgotPassword, appRoutes.buyerDashboard, appRoutes.buyerScan, appRoutes.buyerNearby, appRoutes.buyerSettings, appRoutes.buyerProfile, appRoutes.buyerNotifications, appRoutes.buyerHelp, appRoutes.buyerAbout, appRoutes.buyerSecurity, appRoutes.buyerAssistant];
+const publicRoutes = [appRoutes.login, ...roleLoginRoutes, appRoutes.register, appRoutes.buyerRegister, appRoutes.forgotPassword, appRoutes.resetPassword, appRoutes.factoryRegister, appRoutes.factoryForgotPassword, appRoutes.factoryResetPassword, appRoutes.sellerRegister, appRoutes.sellerForgotPassword];
+const roleForUser = (role) => role === 'TOKO' ? 'seller' : role === 'PEMBELI' ? 'buyer' : 'factory';
 
 export default function AppRoutes() {
   const [path, setPath] = useState(() => window.location.pathname === '/' ? appRoutes.login : window.location.pathname);
-  const [authenticated, setAuthenticated] = useState(false);
-  const [userRole, setUserRole] = useState('factory');
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const authenticated = Boolean(user);
+  const userRole = user ? roleForUser(user.role) : 'factory';
   const [showOnboarding, setShowOnboarding] = useState(() => {
     try {
       return !window.localStorage.getItem('jalurstok-onboarding-complete');
@@ -85,6 +91,18 @@ export default function AppRoutes() {
   }
 
   useEffect(() => {
+    let active = true;
+    get('/auth/me').then(({ user: restored }) => {
+      if (active) setUser(restored);
+    }).catch(() => {
+      if (active) setUser(null);
+    }).finally(() => {
+      if (active) setAuthLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     const syncPath = () => setPath(window.location.pathname === '/' ? appRoutes.login : window.location.pathname);
     window.addEventListener('popstate', syncPath);
     if (window.location.pathname === '/') navigate(appRoutes.login, { replace: true });
@@ -92,16 +110,32 @@ export default function AppRoutes() {
   }, []);
 
   useEffect(() => {
-  if (!authenticated && !publicRoutes.includes(path)) navigate(appRoutes.login, { replace: true });
+  if (!authLoading && !authenticated && !publicRoutes.includes(path) && !path.startsWith('/qr/')) navigate(appRoutes.login, { replace: true });
     else if (authenticated && (path === appRoutes.login || roleLoginRoutes.includes(path))) navigate(userRole === 'seller' ? appRoutes.sellerDashboard : userRole === 'buyer' ? appRoutes.buyerDashboard : appRoutes.factoryDashboard, { replace: true });
-    else if (authenticated && !Object.values(appRoutes).includes(path)) navigate(userRole === 'seller' ? appRoutes.sellerDashboard : appRoutes.factoryDashboard, { replace: true });
+    else if (authenticated && !Object.values(appRoutes).includes(path) && !path.startsWith('/qr/')) navigate(userRole === 'seller' ? appRoutes.sellerDashboard : userRole === 'buyer' ? appRoutes.buyerDashboard : appRoutes.factoryDashboard, { replace: true });
     else if (authenticated && userRole === 'factory' && path.startsWith('/seller')) navigate(appRoutes.factoryDashboard, { replace: true });
+    else if (authenticated && userRole === 'factory' && path.startsWith('/buyer')) navigate(appRoutes.factoryDashboard, { replace: true });
     else if (authenticated && userRole === 'seller' && path.startsWith('/factory')) navigate(appRoutes.sellerDashboard, { replace: true });
-  }, [authenticated, path, userRole]);
+    else if (authenticated && userRole === 'seller' && path.startsWith('/buyer')) navigate(appRoutes.sellerDashboard, { replace: true });
+    else if (authenticated && userRole === 'buyer' && (path.startsWith('/factory') || path.startsWith('/seller'))) navigate(appRoutes.buyerDashboard, { replace: true });
+  }, [authenticated, authLoading, path, userRole]);
 
-  function logout() {
-    setAuthenticated(false);
-    setUserRole('factory');
+  async function login(credentials) {
+    const response = await post('/auth/login', credentials);
+    setUser(response.user);
+    const role = roleForUser(response.user.role);
+    navigate(role === 'seller' ? appRoutes.sellerDashboard : role === 'buyer' ? appRoutes.buyerDashboard : appRoutes.factoryDashboard, { replace: true });
+  }
+
+  function registrationComplete(registeredUser) {
+    setUser(registeredUser);
+    const role = roleForUser(registeredUser.role);
+    navigate(role === 'seller' ? appRoutes.sellerDashboard : role === 'buyer' ? appRoutes.buyerDashboard : appRoutes.factoryDashboard, { replace: true });
+  }
+
+  async function logout() {
+    try { await post('/auth/logout', {}); } catch { /* Clear the local view even if the network is down. */ }
+    setUser(null);
     navigate(appRoutes.login, { replace: true });
   }
 
@@ -115,41 +149,45 @@ export default function AppRoutes() {
     navigate(destination, { replace: true });
   }
 
-  if (showOnboarding) return <OnboardingPage onSkip={() => finishOnboarding(appRoutes.login)} onChooseRole={(role) => finishOnboarding(role === 'seller' ? appRoutes.sellerLogin : role === 'buyer' ? appRoutes.buyerLogin : appRoutes.factoryLogin)} />;
+  if (authLoading) return <main className="app-loading" aria-live="polite">Memeriksa sesi akun…</main>;
+  if (showOnboarding && !authenticated && !path.startsWith('/qr/')) return <OnboardingPage onSkip={() => finishOnboarding(appRoutes.login)} onChooseRole={(role) => finishOnboarding(role === 'seller' ? appRoutes.sellerLogin : role === 'buyer' ? appRoutes.buyerLogin : appRoutes.factoryLogin)} />;
 
-  if (path === appRoutes.buyerDashboard) return <BuyerDashboardRoute onNavigate={navigate} />;
-  if (path === appRoutes.buyerScan) return <BuyerScanRoute onNavigate={navigate} />;
-  if (path === appRoutes.buyerNearby) return <BuyerNearbyRoute onNavigate={navigate} />;
-  if (path === appRoutes.buyerSettings) return <BuyerSettingsRoute onNavigate={navigate} />;
-  if (path === appRoutes.buyerProfile) return <BuyerProfileRoute onNavigate={navigate} />;
-  if (path === appRoutes.buyerNotifications) return <BuyerNotificationsRoute onNavigate={navigate} />;
+  if (path.startsWith('/qr/')) return <PublicQrPage token={decodeURIComponent(path.slice('/qr/'.length))}/>;
+
+  if (path === appRoutes.buyerDashboard) return <BuyerDashboardRoute onNavigate={navigate} user={user} onLogout={logout} />;
+  if (path === appRoutes.buyerScan) return <BuyerScanRoute onNavigate={navigate} user={user} />;
+  if (path === appRoutes.buyerNearby) return <BuyerNearbyRoute onNavigate={navigate} user={user} />;
+  if (path === appRoutes.buyerSettings) return <BuyerSettingsRoute onNavigate={navigate} user={user} onLogout={logout} />;
+  if (path === appRoutes.buyerProfile) return <BuyerProfileRoute onNavigate={navigate} user={user} onUserUpdate={setUser} />;
+  if (path === appRoutes.buyerNotifications) return <BuyerNotificationsRoute onNavigate={navigate} user={user} onUserUpdate={setUser} />;
   if (path === appRoutes.buyerHelp) return <BuyerHelpRoute onNavigate={navigate} />;
   if (path === appRoutes.buyerAbout) return <BuyerAboutRoute onNavigate={navigate} />;
   if (path === appRoutes.buyerSecurity) return <BuyerSecurityRoute onNavigate={navigate} />;
   if (path === appRoutes.buyerAssistant) return <BuyerAssistantRoute onNavigate={navigate} />;
 
-  if (path === appRoutes.factoryLogin) return <FactoryLoginRoute onNavigate={navigate} onLogin={(role) => { setAuthenticated(true); setUserRole(role); navigate(appRoutes.factoryDashboard); }} />;
-  if (path === appRoutes.factoryRegister) return <FactoryRegisterRoute onNavigate={navigate}/>;
+  if (path === appRoutes.factoryLogin) return <FactoryLoginRoute onNavigate={navigate} onLogin={login} />;
+  if (path === appRoutes.factoryRegister) return <FactoryRegisterRoute onNavigate={navigate} onRegistered={registrationComplete}/>;
   if (path === appRoutes.factoryForgotPassword) return <FactoryForgotPasswordRoute onNavigate={navigate}/>;
   if (path === appRoutes.factoryResetPassword) return <FactoryResetPasswordRoute onNavigate={navigate}/>;
-  if (path === appRoutes.sellerLogin) return <SellerLoginRoute onNavigate={navigate} onLogin={(role) => { setAuthenticated(true); setUserRole(role); navigate(appRoutes.sellerDashboard); }} />;
-  if (path === appRoutes.sellerRegister) return <SellerRegisterRoute onNavigate={navigate}/>;
+  if (path === appRoutes.sellerLogin) return <SellerLoginRoute onNavigate={navigate} onLogin={login} />;
+  if (path === appRoutes.sellerRegister) return <SellerRegisterRoute onNavigate={navigate} onRegistered={registrationComplete}/>;
   if (path === appRoutes.sellerForgotPassword) return <SellerForgotPasswordRoute onNavigate={navigate}/>;
-  if (path === appRoutes.buyerLogin) return <BuyerLoginRoute onNavigate={navigate} onLogin={(role) => { setAuthenticated(true); setUserRole(role); navigate(appRoutes.buyerDashboard); }} />;
+  if (path === appRoutes.buyerLogin) return <BuyerLoginRoute onNavigate={navigate} onLogin={login} />;
 
-  if (path === appRoutes.login) return <LoginRoute onNavigate={navigate}/>;
-  if (path === appRoutes.register) return <RegisterRoute onNavigate={navigate}/>;
+  if (path === appRoutes.login) return <LoginRoute onNavigate={navigate} onLogin={login}/>;
+  if (path === appRoutes.register) return <RegisterRoute onNavigate={navigate} onRegistered={registrationComplete}/>;
+  if (path === appRoutes.buyerRegister) return <RegisterRoute onNavigate={navigate} onRegistered={registrationComplete} role="buyer"/>;
   if (path === appRoutes.forgotPassword) return <ForgotPasswordRoute onNavigate={navigate}/>;
   if (path === appRoutes.resetPassword) return <ResetPasswordRoute onNavigate={navigate}/>;
 
-  if (path === appRoutes.factoryDashboard) return <FactoryDashboardPage onNavigate={navigate} onLogout={logout} />;
-  if (path === appRoutes.factoryMap) return <FactoryMapPage onNavigate={navigate} onLogout={logout} />;
-  if (path === appRoutes.factoryBatches) return <FactoryQrPage onNavigate={navigate} onLogout={logout} />;
-  if (path === appRoutes.factorySchedule) return <FactorySchedulePage onNavigate={navigate} onLogout={logout} />;
-  if (path === appRoutes.sellerDashboard) return <SellerDashboardPage onNavigate={navigate} onLogout={logout} />;
-  if (path === appRoutes.sellerReceive) return <SellerReceivePage onNavigate={navigate} onLogout={logout} />;
-  if (path === appRoutes.sellerOrder) return <SellerOrderPage onNavigate={navigate} onLogout={logout} />;
-  if (path === appRoutes.sellerProfile) return <SellerProfilePage onNavigate={navigate} onLogout={logout} />;
+  if (path === appRoutes.factoryDashboard) return <FactoryDashboardPage onNavigate={navigate} onLogout={logout} user={user} />;
+  if (path === appRoutes.factoryMap) return <FactoryMapPage onNavigate={navigate} onLogout={logout} user={user} />;
+  if (path === appRoutes.factoryBatches) return <FactoryQrPage onNavigate={navigate} onLogout={logout} user={user} />;
+  if (path === appRoutes.factorySchedule) return <FactorySchedulePage onNavigate={navigate} onLogout={logout} user={user} />;
+  if (path === appRoutes.sellerDashboard) return <SellerDashboardPage onNavigate={navigate} onLogout={logout} user={user} />;
+  if (path === appRoutes.sellerReceive) return <SellerReceivePage onNavigate={navigate} onLogout={logout} user={user} />;
+  if (path === appRoutes.sellerOrder) return <SellerOrderPage onNavigate={navigate} onLogout={logout} user={user} />;
+  if (path === appRoutes.sellerProfile) return <SellerProfilePage onNavigate={navigate} onLogout={logout} user={user} onUserUpdate={setUser} />;
 
   return <FactoryDashboardPage onNavigate={navigate} onLogout={logout} />;
 }

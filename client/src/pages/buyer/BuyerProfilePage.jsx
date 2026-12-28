@@ -1,14 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { patch } from '../../api.js';
 import BuyerAccountShell from './BuyerAccountShell.jsx';
 import '../../assets/css/BuyerApp.css';
 
-export default function BuyerProfilePage({ onNavigate }) {
-  const [saved, setSaved] = useState(false);
+export default function BuyerProfilePage({ onNavigate, user, onUserUpdate }) {
+  const [draft, setDraft] = useState({ full_name: user?.full_name || '', email: user?.email || '', phone: user?.phone || '', address: user?.address || '' });
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setDraft({ full_name: user?.full_name || '', email: user?.email || '', phone: user?.phone || '', address: user?.address || '' }), [user]);
+  function change(key, value) { setDraft(current => ({ ...current, [key]: value })); }
+  async function save(event) {
+    event.preventDefault(); setBusy(true); setMessage('');
+    try {
+      const { user: updated } = await patch('/account/profile', draft);
+      onUserUpdate?.(updated); setMessage('Perubahan profil tersimpan.');
+    } catch (error) { setMessage(error.message || 'Profil gagal disimpan.'); }
+    finally { setBusy(false); }
+  }
   return <BuyerAccountShell title="Profil Saya" onNavigate={onNavigate}>
-    <div className="account-identity"><span>S</span><div><b>Sari Wulandari</b><small>Akun Pembeli · Bandung</small></div><em>● Aktif</em></div>
-    <form className="profile-form" onSubmit={event => { event.preventDefault(); setSaved(true); }}>
-      {['Nama Lengkap','Email','Nomor WhatsApp','Alamat Domisili'].map((label,index) => <label key={label}>{label}<div><span>{['♙','✉','⌕','⌖'][index]}</span><input defaultValue={['Sari Wulandari','sari.wulandari@email.com','+62 812-3456-7890','Kec. Sukajadi, Bandung'][index]}/></div></label>)}
-      <button className="account-save">⊙ Simpan Perubahan</button>{saved&&<small className="account-saved">Perubahan profil tersimpan.</small>}
+    <div className="account-identity"><span>{(draft.full_name||'P').trim()[0]?.toUpperCase()}</span><div><b>{draft.full_name||'Akun Pembeli'}</b><small>Akun Pembeli</small></div><em>● Aktif</em></div>
+    <form className="profile-form" onSubmit={save}>
+      {[['full_name','Nama Lengkap','♙','text'],['email','Email','✉','email'],['phone','Nomor WhatsApp','⌕','tel'],['address','Alamat Domisili','⌖','text']].map(([key,label,icon,type])=><label key={key}>{label}<div><span>{icon}</span><input type={type} value={draft[key]} onChange={event=>change(key,event.target.value)} required={key==='full_name'||key==='email'}/></div></label>)}
+      <button className="account-save" disabled={busy}>{busy?'Menyimpan…':'⊙ Simpan Perubahan'}</button>{message&&<small className="account-saved" role="status">{message}</small>}
     </form>
   </BuyerAccountShell>;
 }

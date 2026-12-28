@@ -19,7 +19,10 @@ Semua di bawah `/api`. Login memakai cookie sesi.
 | Endpoint | Siapa | Isi / fungsi |
 | --- | --- | --- |
 | `POST /auth/login` | semua | `{email, password}` |
+| `POST /auth/register` | publik | `{role, full_name, email, password, ...}`; mendukung `PABRIK`, `TOKO`, dan `PEMBELI` |
 | `POST /auth/logout`, `GET /auth/me` | login | |
+| `GET /account`, `PATCH /account/profile` | login | profil akun dan toko |
+| `PATCH /account/password`, `PATCH /account/preferences` | login | ganti kata sandi dan simpan preferensi |
 | `GET /health` | publik | cek server dan database |
 | `GET /qr/:token` | publik | halaman pembeli, tanpa jumlah stok |
 | `GET /map/stores` | pabrik | toko beserta status dan stok bebas |
@@ -30,6 +33,9 @@ Semua di bawah `/api`. Login memakai cookie sesi.
 | `POST /shipments/:id/receive` | toko | `{qr_token}` atau `{batch_code}`, opsional `qty` |
 | `POST /events` | toko | `{type, event_id, ...}`, lihat di bawah |
 | `GET /stores/:id/stock` | login | toko hanya miliknya |
+| `GET /stores/:id/summary` | toko/pabrik | penjualan dan barang rusak hari ini |
+| `GET /stores/nearby?lat=...&lon=...` | pembeli | toko terdekat beserta stok bebas |
+| `GET /products` | login | katalog produk |
 | `GET /proposals` | pabrik | usulan menunggu keputusan |
 | `POST /proposals/:id/decision` | pabrik | `{decision: APPROVED / MODIFIED / REJECTED, adjusted_qty?, note?}` |
 | `GET /redistributions` | login | transfer |
@@ -38,6 +44,10 @@ Semua di bawah `/api`. Login memakai cookie sesi.
 | `POST /redistributions/:id/cancel` | pabrik | |
 | `POST /chat` | toko | `{message}` menghasilkan `draft` atau `question` |
 | `POST /chat/:id/confirm` | toko | `{valid_from?, valid_until?, status_tag?}` |
+| `GET /buyer/scans`, `POST /buyer/scans` | pembeli | riwayat cek QR dan simpan scan |
+| `GET /buyer/messages`, `POST /buyer/messages` | pembeli | riwayat pesan bantuan |
+| `GET/POST /restock-orders` | toko/pabrik | permintaan restok dan daftar permintaan |
+| `PATCH /restock-orders/:id` | pabrik | `{status: APPROVED / REJECTED}` |
 | `GET /brief/daily` | pabrik | ringkasan |
 | `GET /agent/logs` | pabrik | jejak usulan dan keputusan |
 | `POST /admin/recompute` | pabrik | hitung ulang sekarang |
@@ -65,10 +75,10 @@ Error selalu berbentuk `{"error": {"code", "message", "details"}}`.
 
 2. Panggil pakai alamat relatif, contoh `fetch('/api/auth/me')`.
 3. Untuk update otomatis di dashboard: `new EventSource('/api/stream')`.
-4. Perlu dibuat halaman `/qr/:token` yang memanggil `GET /api/qr/:token`. Isi QR: `https://domain/qr/<qr_token>`.
+4. Halaman publik `/qr/:token` memanggil `GET /api/qr/:token`. Isi QR: `https://domain/qr/<qr_token>`.
 5. Saat produksi, `npm run build` di `client`, lalu server ini menyajikan `client/dist` sendiri.
 
-Belum ada endpoint untuk daftar akun dan lupa/reset password, jadi layar itu di frontend belum punya backend.
+Untuk menerapkan perubahan skema pada database yang sudah ada, jalankan `npm run db:migrate`. Perintah ini mempertahankan data yang sudah tersimpan.
 
 ## Untuk AI engineer
 
@@ -98,4 +108,5 @@ Jalankan **satu instance saja**: antrean agent dan SSE disimpan di memori proses
 - LLM asli.
 - Membatalkan catatan toko yang sudah dikonfirmasi (misalnya toko buka lebih cepat).
 - Perlindungan klik dua kali pada `POST /shipments` (frontend sebaiknya mematikan tombol selagi mengirim).
-- Daftar akun, reset password, dan kelola toko atau produk. Semua dari data contoh, satu produk.
+- Kirim kode reset lewat email/WhatsApp, login OTP, OAuth Google/Apple, dan notifikasi push memerlukan kredensial penyedia yang belum dikonfigurasi.
+- Kelola katalog produk belum memiliki halaman admin; frontend membaca produk lewat `GET /api/products`.

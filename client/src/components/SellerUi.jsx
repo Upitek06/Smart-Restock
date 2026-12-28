@@ -21,8 +21,9 @@ export function SellerIcon({ name, size = 14, ...props }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...props}>{paths[name]}</svg>;
 }
 
-export function SellerHeader({ onNavigate, date = 'Jumat, 25 Desember' }) {
-  return <header className="seller-header"><div className="seller-shop-icon"><SellerIcon name="shop" size={16}/></div><div className="seller-shop-title"><b>Warung Bu Sari</b><small>{date}</small></div><div className="seller-profile-wrap"><button className="seller-profile" onClick={() => onNavigate('/seller/profile')}><span className="seller-avatar">BS</span> Profil <span>⌄</span></button></div></header>;
+export function SellerHeader({ onNavigate, user, date = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) }) {
+  const initials = (user?.store_name || user?.full_name || 'Toko').split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+  return <header className="seller-header"><div className="seller-shop-icon"><SellerIcon name="shop" size={16}/></div><div className="seller-shop-title"><b>{user?.store_name || 'Warung'}</b><small>{date}</small></div><div className="seller-profile-wrap"><button className="seller-profile" onClick={() => onNavigate('/seller/profile')}><span className="seller-avatar">{initials}</span> Profil <span>⌄</span></button></div></header>;
 }
 
 export function SellerBottomNav({ active, onNavigate }) {

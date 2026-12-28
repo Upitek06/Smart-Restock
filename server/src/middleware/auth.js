@@ -1,7 +1,8 @@
 import { pool } from '../db/pool.js';
 import { ApiError, forbidden } from './error.js';
 
-export const USER_QUERY = `SELECT u.id, u.role, u.store_id, s.name AS store_name
+export const USER_QUERY = `SELECT u.id, u.role, u.store_id, s.name AS store_name, u.email, u.full_name, u.organization,
+    u.phone, u.address, s.address AS store_address, s.opening_hours, s.supplier, u.notification_preferences
   FROM users u LEFT JOIN stores s ON s.id = u.store_id WHERE u.id = $1`;
 
 /** requireAuth() = harus login. requireAuth('PABRIK') = harus login dengan peran itu. */

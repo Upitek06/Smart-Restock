@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { post } from '../api.js';
 import '../assets/css/login.css';
 import '../assets/css/LoginCharacter.css';
 import loginCharacter from '../assets/images/Login.png';
@@ -25,7 +26,7 @@ function GreenScene({ mode }) {
   return <div className={`auth-scene scene-${mode}`} aria-hidden="true"><div className="scene-sun"/><i className="scene-leaf leaf-a"/><i className="scene-leaf leaf-b"/><i className="scene-leaf leaf-c"/><div className="scene-cloud cloud-a"/><div className="scene-cloud cloud-b"/><img className="character-image" src={characterAssets[mode] || loginCharacter} alt=""/><div className="scene-grass grass-a"/><div className="scene-grass grass-b"/></div>;
 }
 
-export default function LoginPage({ mode = 'login', role = 'factory', onNavigate, onLogin }) {
+export default function LoginPage({ mode = 'login', role = 'factory', onNavigate, onLogin, onRegistered }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,6 +34,7 @@ export default function LoginPage({ mode = 'login', role = 'factory', onNavigate
   const [show, setShow] = useState(false);
   const [via, setVia] = useState('email');
   const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
   const configs = {
     login: { title: <>Masuk untuk cek<br/>kesegaran susu setiap hari.</>, card: 'Masuk', sub: 'Belum punya akun?', link: 'Daftar sekarang' },
     register: { title: <>Buat akun dan temukan<br/>stok segar terdekat.</>, card: 'Daftar', sub: 'Sudah punya akun?', link: 'Masuk' },
@@ -40,13 +42,25 @@ export default function LoginPage({ mode = 'login', role = 'factory', onNavigate
     reset: { title: <>Amankan akunmu<br/>dengan sandi baru.</>, card: 'Buat Kata Sandi Baru' },
   };
   const config = configs[mode] || configs.login;
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    if (mode === 'login') onLogin(role);
-    else if (mode === 'register') setMessage('Akun berhasil dibuat. Silakan masuk untuk melanjutkan.');
-    else if (mode === 'forgot') { setMessage('Tautan reset sudah dikirim. Periksa email atau WhatsApp kamu.'); }
-    else if (password !== confirm) setMessage('Konfirmasi kata sandi belum sama.');
-    else { setMessage('Kata sandi berhasil diperbarui. Silakan masuk kembali.'); }
+    setMessage('');
+    try {
+      if (mode === 'login') {
+        setBusy(true);
+        await onLogin({ email, password });
+      } else if (mode === 'register') {
+        setBusy(true);
+        const { user } = await post('/auth/register', { role: role === 'buyer' ? 'PEMBELI' : 'PABRIK', full_name: name, email, password });
+        onRegistered?.(user);
+      } else if (mode === 'forgot') setMessage('Pemulihan lewat email belum diaktifkan. Hubungi pengelola akun.');
+      else if (password !== confirm) setMessage('Konfirmasi kata sandi belum sama.');
+      else setMessage('Untuk mengganti kata sandi, masuk terlebih dahulu lalu buka Keamanan Akun.');
+    } catch (error) {
+      setMessage(error.message || 'Permintaan gagal. Coba lagi.');
+    } finally {
+      setBusy(false);
+    }
   };
   const field = (label, value, setter, placeholder, type = 'text', icon = 'person', autoComplete) => <label className="auth-field"><span className="sr-only">{label}</span><span className="field-icon"><Icon name={icon}/></span><input type={type} placeholder={placeholder} value={value} onChange={e => setter(e.target.value)} autoComplete={autoComplete} required minLength={type === 'password' ? 8 : undefined}/>{type === 'password' && <button type="button" className="field-eye" onClick={() => setShow(!show)} aria-label="Tampilkan kata sandi"><Icon name="eye"/></button>}</label>;
   return <main className="auth-page"><aside className="auth-desktop-intro"><Brand/><div className="desktop-intro-copy"><span>SEGARTRACK · TEMAN KESEHARIANMU</span><h2>Kesegaran susu,<br/><em>lebih mudah dipantau.</em></h2><p>Pindai kode QR untuk cek informasi produk dan temukan warung dengan stok segar di sekitarmu.</p><div className="desktop-benefits"><span><i>✓</i> Informasi kesegaran jelas</span><span><i>✓</i> Warung segar terdekat</span><span><i>✓</i> Riwayat botol tersimpan</span></div></div><div className="desktop-illustration"><GreenScene mode={mode}/><span>Segar sampai ke rumah.</span></div><small className="desktop-copyright">© 2026 SegarTrack · Dibuat untuk keluarga Indonesia</small></aside><section className="auth-card">
@@ -63,10 +77,10 @@ export default function LoginPage({ mode = 'login', role = 'factory', onNavigate
         {mode === 'reset' && field('Ulangi kata sandi baru', confirm, setConfirm, 'Ulangi kata sandi baru', show ? 'text' : 'password', 'lock', 'new-password')}
         {mode === 'login' && <div className="auth-options"><label><input type="checkbox"/> Ingat saya</label><button type="button" className="auth-text-link" onClick={() => onNavigate('/forgot-password')}>Lupa kata sandi?</button></div>}
         {mode === 'register' && <label className="auth-check"><input type="checkbox" required/> Saya setuju syarat & ketentuan</label>}
-        <button className="auth-submit" type="submit">{mode === 'login' ? 'Masuk' : mode === 'register' ? 'Buat Akun' : mode === 'forgot' ? 'Kirim Tautan Reset' : 'Simpan Kata Sandi'}</button>
+        <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'Memproses…' : mode === 'login' ? 'Masuk' : mode === 'register' ? 'Buat Akun' : mode === 'forgot' ? 'Kirim Tautan Reset' : 'Simpan Kata Sandi'}</button>
       </form>
       {message && <div className="auth-message" role="status">{message}</div>}
-      {config.sub && <div className="auth-switch">{config.sub} <button className="auth-text-link" onClick={() => onNavigate(mode === 'login' ? '/register' : '/login')}>{config.link}</button></div>}
+      {config.sub && <div className="auth-switch">{config.sub} <button className="auth-text-link" onClick={() => onNavigate(mode === 'login' ? role === 'buyer' ? '/register/buyer' : '/register' : role === 'buyer' ? '/login/buyer' : '/login')}>{config.link}</button></div>}
       {mode === 'login' && <><div className="auth-divider">Atau lanjutkan dengan</div><div className="social-row"><button type="button" onClick={() => setMessage('Login Apple belum tersedia untuk akun demo ini.')}>● Apple</button><button type="button" onClick={() => setMessage('Login Google belum tersedia untuk akun demo ini.')}><b>G</b> Google</button></div></>}
     </section>
   </section></main>;
