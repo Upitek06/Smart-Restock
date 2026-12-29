@@ -1,20 +1,25 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { get, post } from '../../api.js';
+import FactoryMobileNav from '../../components/FactoryMobileNav.jsx';
 import '../../assets/css/FactorySchedulePage.css';
 import '../../assets/css/FactoryScheduleInteractions.css';
 
-const routes = [
-  { id: 'B-9241-KXT', start: '07:15', end: '09:05', origin: 'Cibinong', destination: 'Bogor Barat', product: 'Minyak Goreng 2L, Susu UHT Cokelat', driver: 'Hendra Wijaya', plate: 'B 9241 KXT', amount: 280, stops: 4, completed: 2, status: 'Dalam Perjalanan', tone: 'travel', active: true },
-  { id: 'B-9242-XZT', start: '08:15', end: '10:00', origin: 'Cibinong', destination: 'Sentul & Depok', product: 'Air Mineral Gelas 240 ml, Biskuit Kaleng', driver: 'Budi Hartono', plate: 'B 9242 XZT', amount: 240, stops: 4, completed: 3, status: 'Dalam Perjalanan', tone: 'travel' },
-  { id: 'F-1088-WB', start: '10:08', end: '12:00', origin: 'Cibinong', destination: 'Bekasi Timur', product: 'Mi Instan Goreng, Gula Pasir 1 kg', driver: 'Agus Setiawan', plate: 'F 1088 WB', amount: 310, stops: 3, completed: 0, status: 'Muat Barang', tone: 'loading' },
-  { id: 'B-9245-TR', start: '11:38', end: '13:10', origin: 'Cibinong', destination: 'Depok Tengah', product: 'Susu Pasteurisasi 250 ml, Yogurt Cup', driver: 'Dedi Kurniawan', plate: 'B 9245 TR', amount: 190, stops: 3, completed: 0, status: 'Muat Barang', tone: 'loading' },
-  { id: 'F-0678-WB', start: '06:08', end: '07:00', origin: 'Cibinong', destination: 'Bogor Kota', product: 'Minyak Goreng 2L, Tepung Terigu 1 kg', driver: 'Slamet Riyadi', plate: 'F 0678 WB', amount: 220, stops: 3, completed: 3, status: 'Tiba di Toko', tone: 'arrived' },
-  { id: 'B-9243-CY', start: '06:38', end: '07:30', origin: 'Cibinong', destination: 'Citeureup', product: 'Air Mineral Botol 600 ml, Teh Kemasan', driver: 'Yusuf Pratama', plate: 'B 9243 CY', amount: 180, stops: 3, completed: 3, status: 'Tiba di Toko', tone: 'arrived' },
-];
+function localDate(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+}
+const timeLabel = (value) => value ? new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(value)) : '—';
+const datePart = (value) => value ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value)) : '';
+const jakartaDateTimeToIso = (value) => {
+  if (!value) return null;
+  const [date, time] = value.split('T');
+  return new Date(`${date}T${time}:00+07:00`).toISOString();
+};
 
 function Icon({ name, size = 14 }) {
   const paths = {
     grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
-    map: <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/></>, bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,
+    map: <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/></>,
+    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></>,
     truck: <><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></>,
     pin: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
@@ -25,57 +30,93 @@ function Icon({ name, size = 14 }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-export default function FactorySchedulePage({ onNavigate, onLogout }) {
+export default function FactorySchedulePage({ onNavigate, onLogout, user }) {
+  const [shipments, setShipments] = useState([]);
+  const [batches, setBatches] = useState([]);
+  const [stores, setStores] = useState([]);
   const [filter, setFilter] = useState('Semua');
-  const [selectedId, setSelectedId] = useState('B-9241-KXT');
+  const [selectedId, setSelectedId] = useState(null);
+  const [scheduleDate, setScheduleDate] = useState(localDate());
+  const [showForm, setShowForm] = useState(false);
+  const [batchId, setBatchId] = useState('');
+  const [storeId, setStoreId] = useState(() => new URLSearchParams(window.location.search).get('store_id') || '');
+  const [amount, setAmount] = useState(() => new URLSearchParams(window.location.search).get('qty') || '');
+  const [driver, setDriver] = useState('');
+  const [plate, setPlate] = useState('');
+  const [eta, setEta] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [scheduleDate, setScheduleDate] = useState('2026-12-24');
-  const dateInputRef = useRef(null);
-  const displayDate = scheduleDate ? new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${scheduleDate}T12:00:00`)) : 'Pilih tanggal';
-  const current = routes.find(route => route.id === selectedId) || routes[0];
-  const filters = [
-    { name: 'Semua', count: 6 },
-    { name: 'Dalam Perjalanan', count: 2 },
-    { name: 'Muat Barang', count: 2 },
-    { name: 'Tiba di Toko', count: 2 },
-  ];
-  const visibleRoutes = useMemo(() => routes.filter(route => filter === 'Semua' || route.status === filter), [filter]);
+  const [revision, setRevision] = useState(0);
 
-  function selectFilter(name) {
-    setFilter(name);
-    const match = routes.find(route => name === 'Semua' || route.status === name);
-    if (match) setSelectedId(match.id);
+  useEffect(() => {
+    let active = true;
+    Promise.all([get('/shipments'), get('/batches'), get('/map/stores')]).then(([shipmentResult, batchResult, storeResult]) => {
+      if (!active) return;
+      setShipments(shipmentResult.shipments || []);
+      setBatches(batchResult.batches || []);
+      setStores(storeResult.stores || []);
+      setBatchId((current) => current || String(batchResult.batches?.find((batch) => batch.total_qty > batch.shipped_qty)?.id || ''));
+      setStoreId((current) => current || String(storeResult.stores?.[0]?.id || ''));
+      setSelectedId((current) => current || shipmentResult.shipments?.[0]?.id || null);
+      setError('');
+    }).catch((requestError) => { if (active) setError(requestError.message || 'Jadwal kiriman gagal dimuat.'); });
+    return () => { active = false; };
+  }, [revision]);
+
+  useEffect(() => {
+    const stream = new EventSource('/api/stream');
+    const refresh = () => setRevision((value) => value + 1);
+    stream.addEventListener('MAP_PIN_UPDATED', refresh);
+    stream.addEventListener('TRACEABILITY_UPDATED', refresh);
+    return () => stream.close();
+  }, []);
+
+  const datedShipments = shipments.filter((item) => datePart(item.created_at) === scheduleDate);
+  const counts = {
+    Semua: datedShipments.length,
+    'Dalam Perjalanan': datedShipments.filter((item) => item.status === 'SHIPPED').length,
+    Diterima: datedShipments.filter((item) => item.status === 'RECEIVED').length,
+  };
+  const visibleRoutes = useMemo(() => datedShipments.filter((item) => filter === 'Semua' || (filter === 'Dalam Perjalanan' ? item.status === 'SHIPPED' : item.status === 'RECEIVED')), [datedShipments, filter]);
+  const current = visibleRoutes.find((item) => item.id === selectedId) || visibleRoutes[0] || null;
+  const availableBatches = batches.filter((batch) => Number(batch.total_qty) > Number(batch.shipped_qty) && Number(batch.days_left) >= 0);
+  const selectedBatch = availableBatches.find((batch) => String(batch.id) === String(batchId));
+  const selectedStore = stores.find((store) => String(store.id) === String(storeId));
+  const quantityValid = Number.isInteger(Number(amount)) && Number(amount) > 0 && Number(amount) <= Number(selectedBatch?.total_qty || 0) - Number(selectedBatch?.shipped_qty || 0);
+
+  async function createShipment(event) {
+    event.preventDefault();
+    if (!selectedBatch || !selectedStore || !quantityValid || busy) return;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const result = await post('/shipments', {
+        batch_id: Number(batchId), store_id: Number(storeId), qty: Number(amount),
+        driver_name: driver.trim(), vehicle_plate: plate.trim(), eta_at: jakartaDateTimeToIso(eta),
+      });
+      setNotice(`Kiriman ${result.id} tersimpan dan berstatus dalam perjalanan.`);
+      setScheduleDate(localDate());
+      setFilter('Semua');
+      setSelectedId(result.id);
+      setShowForm(false);
+      setAmount('');
+      setRevision((value) => value + 1);
+    } catch (requestError) { setError(requestError.message || 'Kiriman gagal dijadwalkan.'); }
+    finally { setBusy(false); }
   }
 
-  function confirmArrival() {
-    setNotice(`Titik pengiriman berikutnya untuk ${current.id} dikonfirmasi.`);
-    window.clearTimeout(window.__scheduleNotice);
-    window.__scheduleNotice = window.setTimeout(() => setNotice(''), 2600);
-  }
-
-  function showNotification() {
-    setNotice('Belum ada notifikasi baru untuk jadwal pengiriman.');
-    window.clearTimeout(window.__scheduleNotice);
-    window.__scheduleNotice = window.setTimeout(() => setNotice(''), 2600);
-  }
-
-  function openDatePicker() {
-    const input = dateInputRef.current;
-    if (!input) return;
-    if (typeof input.showPicker === 'function') input.showPicker();
-    else input.click();
-  }
+  const dateText = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(`${scheduleDate}T12:00:00Z`));
 
   return <main className="factory-app schedule-app">
-    <header className="dash-topbar schedule-topbar"><a className="dash-brand" href="#dashboard" aria-label="JalurStok"><span className="dash-brand-mark"><Icon name="grid" size={14}/></span><span>JalurStok</span><span className="role-tag">Pabrik</span></a><nav className="dash-nav" aria-label="Navigasi utama">{['Ringkasan', 'Peta Toko', 'Buat Batch & QR', 'Jadwalkan Kirim'].map((item, index) => <button key={item} className={index === 3 ? 'dash-nav-item selected' : 'dash-nav-item'} onClick={() => { if (index === 0) onNavigate('/factory'); else if (index === 1) onNavigate('/factory/map'); else if (index === 2) onNavigate('/factory/batches'); else onNavigate('/factory/schedule'); }}>{item}{index === 1 && <span className="nav-count">7</span>}</button>)}</nav><div className="dash-actions"><button className="circle-action" aria-label="Peta" onClick={() => onNavigate('/factory/map')}><Icon name="map" size={14}/></button><button className="circle-action notification-action" aria-label="Notifikasi" onClick={showNotification}><Icon name="bell" size={14}/><i/></button><button className="avatar" aria-label="Keluar" onClick={onLogout}>BS</button></div></header>
-
-    <section className="schedule-heading"><div><h1>Jadwal Pengiriman Armada</h1><p>Pantau keberangkatan truk dari Pabrik Cibinong ke toko prioritas dan perbarui titik tiba secara langsung.</p></div><div className="schedule-heading-actions"><button className="schedule-date" onClick={openDatePicker}><Icon name="calendar" size={12}/> {displayDate}</button><input ref={dateInputRef} className="schedule-date-input" type="date" value={scheduleDate} aria-label="Pilih tanggal jadwal" onChange={event => { setScheduleDate(event.target.value); setNotice('Tanggal jadwal diperbarui.'); window.clearTimeout(window.__scheduleNotice); window.__scheduleNotice = window.setTimeout(() => setNotice(''), 2600); }}/><button className="schedule-create" onClick={() => onNavigate('/factory/batches')}><Icon name="truck" size={12}/> Jadwalkan Kiriman</button></div></section>
-
-    <section className="schedule-summary"><div className="schedule-wave-panel"><div className="wave-title"><span className="wave-icon"><Icon name="truck" size={13}/></span><div><h2>Gelombang Keberangkatan Hari Ini</h2><p>Armada prioritas berangkat dari 3 gelombang agar dampak pasokan tidak menumpuk.</p></div></div><div className="wave-stats"><span>6 Truk</span><span>1.420 Dus</span><span className="wave-critical">7 Toko Kritis</span></div><div className="wave-cards"><button className="wave-card wave-green" onClick={() => selectFilter('Dalam Perjalanan')}><div><span>PAGI · 06:00–08:00</span><i/></div><b>4 Armada · 920 Dus</b><small>2 tiba di toko, 2 di jalan</small></button><button className="wave-card wave-orange" onClick={() => selectFilter('Muat Barang')}><div><span>SIANG · 10:00–12:00</span><i/></div><b>2 Armada · 500 Dus</b><small>Setengah muat &amp; siap QR</small></button><button className="wave-card wave-slate" onClick={() => setNotice('Gelombang sore belum memiliki armada.')}><div><span>SORE · 13:00–15:00</span><i/></div><b>Slot Siap · 2 Armada</b><small>Siap untuk kiriman mendadak</small></button></div></div><div className="schedule-kpi-panel"><div className="kpi-caption"><span>↗ Sebaran Pengiriman</span><b>94,4% Tepat Waktu</b></div><small>Armada Terdaftar: 18 Unit</small><strong>Minimarket Sari Makmur</strong><span>Estimasi tiba 09:05 WIB · 110 Dus</span><div className="kpi-footer">Rute tiba 14 menit lebih awal <button onClick={() => onNavigate('/factory/map')}>Buka Peta <Icon name="arrow" size={12}/></button></div></div></section>
-
-    <section className="schedule-main-grid"><article className="schedule-list-panel"><div className="schedule-list-heading"><div><h2>Daftar Keberangkatan Armada</h2><p>Setiap armada memiliki fase armada: baru berangkat, perlu muat barang, hingga tiba.</p></div><span className="active-route-count">6 Armada</span></div><div className="schedule-filter-row">{filters.map(item => <button key={item.name} className={filter === item.name ? 'schedule-filter active' : 'schedule-filter'} onClick={() => selectFilter(item.name)}>{item.name} ({item.count})</button>)}</div><div className="schedule-route-list">{visibleRoutes.map(route => <button key={route.id} className={`route-card ${route.tone} ${selectedId === route.id ? 'selected' : ''}`} onClick={() => { setSelectedId(route.id); setNotice(''); }}><span className="route-time"><b>{route.start}</b><small>WIB</small></span><span className="route-main-info"><span className="route-title-row"><b>{route.origin} → {route.destination}</b><span className={`route-state ${route.tone}`}><i/>{route.status}</span></span><small>{route.product}</small><span className="route-driver">{route.driver} · {route.plate}</span></span><span className="route-quantity"><b>{route.amount} Dus</b><span className={`route-progress ${route.tone}`}><i style={{ width: `${route.completed / route.stops * 100}%` }}/></span><small>{route.completed}/{route.stops}</small></span></button>)}</div></article>
-
-      <aside className="schedule-detail-panel"><div className="manifest-heading"><div><span>PLAT ARMADA · {current.plate}</span><b>{current.id.replaceAll('-', ' ')}</b></div><span className={`manifest-status ${current.tone}`}><i/>{current.status}</span></div><div className="manifest-body"><div className="manifest-title"><h2>{current.origin} → {current.destination}</h2><p>Supir: {current.driver} · {current.stops} titik</p></div><div className="manifest-route-map"><div className="manifest-line"/><span className="route-stop done"><i/><b>Pabrik Cibinong · Lini A</b><small>Berangkat {current.start} WIB</small></span><span className="route-stop done"><i/><b>Toko Berkah · 280 Dus</b><small>Tiba {current.start} WIB · Muat 0 Dus</small></span><span className="route-stop next"><i/><b>Minimarket Sari Makmur · 110 Dus</b><small>Estimasi {current.end} WIB</small></span><span className="route-stop pending"><i/><b>Toko Sumber Rejeki · 80 Dus</b><small>Estimasi {current.end} WIB</small></span></div><div className="manifest-footer"><span><Icon name="qr" size={11}/> BCH-2612-B</span><button onClick={() => onNavigate('/factory/map')}>Lihat Stok QR</button></div></div><div className="schedule-detail-actions"><button className="confirm-stop-button" onClick={confirmArrival}><Icon name="check" size={12}/> Konfirmasi Tiba di Titik Berikutnya</button><button className="track-map-button" onClick={() => onNavigate('/factory/map')}><Icon name="pin" size={12}/> Pantau Posisi di Peta Toko</button></div></aside></section>
-    {notice && <div className="schedule-toast" role="status">{notice}</div>}
+    <header className="dash-topbar schedule-topbar"><a className="dash-brand" href="/factory" onClick={(event) => { event.preventDefault(); onNavigate('/factory'); }} aria-label="JalurStok"><span className="dash-brand-mark"><Icon name="grid" size={14}/></span><span>JalurStok</span><span className="role-tag">Pabrik</span></a><nav className="dash-nav" aria-label="Navigasi utama">{[['Ringkasan','/factory'],['Peta Toko','/factory/map'],['Buat Batch & QR','/factory/batches'],['Jadwalkan Kirim','/factory/schedule'],['Riwayat','/factory/history'],['Feedback','/factory/feedback']].map(([label,path])=><button key={path} className={path==='/factory/schedule'?'dash-nav-item selected':'dash-nav-item'} onClick={()=>onNavigate(path)}>{label}</button>)}</nav><div className="dash-actions"><button className="circle-action" aria-label="Buka peta toko" onClick={() => onNavigate('/factory/map')}><Icon name="map" size={14}/></button><button className="circle-action notification-action" aria-label="Buka laporan penerima" onClick={() => onNavigate('/factory/receipts')}><Icon name="bell" size={14}/></button><button className="avatar" aria-label="Keluar" onClick={onLogout}>{(user?.full_name || user?.email || 'P').trim()[0]?.toUpperCase()}</button></div></header>
+    <section className="schedule-heading"><div><h1>Jadwal Pengiriman</h1><p>Kiriman berstatus dalam perjalanan sampai toko melakukan penerimaan QR.</p></div><div className="schedule-heading-actions"><label className="schedule-date"><Icon name="calendar" size={12}/> {dateText}<input aria-label="Pilih tanggal jadwal" type="date" value={scheduleDate} onChange={(event) => { setScheduleDate(event.target.value); setSelectedId(null); }}/></label><button className="schedule-create" onClick={() => setShowForm((value) => !value)}><Icon name="truck" size={12}/>{showForm ? 'Tutup Form' : 'Buat Kiriman'}</button></div></section>
+    {error && <p className="schedule-page-error" role="alert">{error}</p>}{notice && <p className="schedule-page-notice" role="status">{notice}</p>}
+    {showForm && <form className="schedule-create-form" onSubmit={createShipment}><label>Batch<select value={batchId} onChange={(event) => setBatchId(event.target.value)} required><option value="">Pilih batch</option>{availableBatches.map((batch) => <option key={batch.id} value={batch.id}>{batch.batch_code} · {batch.product_name} · sisa {batch.total_qty - batch.shipped_qty}</option>)}</select></label><label>Toko<select value={storeId} onChange={(event) => setStoreId(event.target.value)} required><option value="">Pilih toko</option>{stores.map((store) => <option key={store.id} value={store.id}>{store.name} · {store.free_stock} unit</option>)}</select></label><label>Jumlah Unit<input type="number" min="1" max={selectedBatch ? selectedBatch.total_qty - selectedBatch.shipped_qty : undefined} step="1" value={amount} onChange={(event) => setAmount(event.target.value)} required/></label><label>Nama Sopir<input value={driver} maxLength="120" onChange={(event) => setDriver(event.target.value)} placeholder="Opsional"/></label><label>Plat Kendaraan<input value={plate} maxLength="24" onChange={(event) => setPlate(event.target.value)} placeholder="Opsional"/></label><label>Estimasi Tiba (WIB)<input type="datetime-local" value={eta} onChange={(event) => setEta(event.target.value)}/></label><button className="schedule-create" type="submit" disabled={!quantityValid || busy || !availableBatches.length}>{busy ? 'Menyimpan…' : 'Simpan Kiriman'}</button></form>}
+    <section className="schedule-summary"><div className="schedule-wave-panel"><div className="wave-title"><span className="wave-icon"><Icon name="truck" size={13}/></span><div><h2>Status Kiriman</h2><p>Ringkasan data kiriman pada tanggal yang dipilih.</p></div></div><div className="wave-stats"><span>{counts.Semua} Kiriman</span><span>{counts['Dalam Perjalanan']} Dalam Perjalanan</span><span className="wave-critical">{counts.Diterima} Diterima</span></div><div className="wave-cards"><button className="wave-card wave-green" onClick={() => setFilter('Dalam Perjalanan')}><div><span>DALAM PERJALANAN</span><i/></div><b>{counts['Dalam Perjalanan']} Kiriman</b><small>Menunggu scan penerimaan dari toko</small></button><button className="wave-card wave-orange" onClick={() => setFilter('Diterima')}><div><span>DITERIMA</span><i/></div><b>{counts.Diterima} Kiriman</b><small>Sudah dikonfirmasi toko</small></button><button className="wave-card wave-slate" onClick={() => onNavigate('/factory/receipts')}><div><span>LAPORAN PENERIMA</span><i/></div><b>Buka laporan</b><small>Periksa selisih atau kerusakan</small></button></div></div><div className="schedule-kpi-panel"><div className="kpi-caption"><span>Persediaan batch</span><b>{availableBatches.length} Batch</b></div><small>Batch valid yang masih memiliki unit untuk dikirim</small><strong>{availableBatches.reduce((total, batch) => total + Number(batch.total_qty - batch.shipped_qty), 0).toLocaleString('id-ID')} Unit tersedia</strong><span>{stores.length} toko terhubung</span><div className="kpi-footer">Lihat stok <button onClick={() => onNavigate('/factory/map')}>Buka Peta <Icon name="arrow" size={12}/></button></div></div></section>
+    <section className="schedule-main-grid"><article className="schedule-list-panel"><div className="schedule-list-heading"><div><h2>Daftar Kiriman</h2><p>Data berasal dari batch dan pengiriman yang tersimpan.</p></div><span className="active-route-count">{datedShipments.length} Kiriman</span></div><div className="schedule-filter-row">{['Semua', 'Dalam Perjalanan', 'Diterima'].map((name) => <button key={name} className={filter === name ? 'schedule-filter active' : 'schedule-filter'} onClick={() => setFilter(name)}>{name} ({counts[name]})</button>)}</div><div className="schedule-route-list">{visibleRoutes.map((item) => { const tone = item.status === 'RECEIVED' ? 'arrived' : 'travel'; return <button key={item.id} className={`route-card ${tone} ${selectedId === item.id ? 'selected' : ''}`} onClick={() => setSelectedId(item.id)}><span className="route-time"><b>{timeLabel(item.created_at)}</b><small>WIB</small></span><span className="route-main-info"><span className="route-title-row"><b>{item.store_name}</b><span className={`route-state ${tone}`}><i/>{item.status === 'RECEIVED' ? 'Diterima' : 'Dalam Perjalanan'}</span></span><small>{item.batch_code} · {item.product_name}</small><span className="route-driver">{item.driver_name || 'Sopir belum diisi'} · {item.vehicle_plate || 'Plat belum diisi'}</span></span><span className="route-quantity"><b>{item.qty} Unit</b><small>{item.received_qty == null ? 'Menunggu scan' : `${item.received_qty} diterima`}</small></span></button>; })}{!visibleRoutes.length && <div className="schedule-empty">Tidak ada kiriman pada tanggal dan filter ini.</div>}</div></article>
+      <aside className="schedule-detail-panel">{current ? <><div className="manifest-heading"><div><span>KIRIMAN · #{current.id}</span><b>{current.batch_code}</b></div><span className={`manifest-status ${current.status === 'RECEIVED' ? 'arrived' : 'travel'}`}><i/>{current.status === 'RECEIVED' ? 'Diterima' : 'Dalam Perjalanan'}</span></div><div className="manifest-body"><div className="manifest-title"><h2>{current.store_name}</h2><p>{current.product_name}</p></div><div className="manifest-route-map"><div className="manifest-line"/><span className="route-stop done"><i/><b>Batch {current.batch_code}</b><small>{current.qty} unit · dibuat {timeLabel(current.created_at)} WIB</small></span><span className={`route-stop ${current.status === 'RECEIVED' ? 'done' : 'next'}`}><i/><b>Penerimaan Toko</b><small>{current.received_at ? `Dikonfirmasi ${timeLabel(current.received_at)} WIB · ${current.received_qty} unit diterima` : 'Menunggu scan QR oleh toko'}</small></span></div><div className="manifest-footer"><span><Icon name="qr" size={11}/> {current.driver_name || 'Sopir belum diisi'} · {current.vehicle_plate || 'Plat belum diisi'}</span>{current.eta_at && <small>ETA {timeLabel(current.eta_at)} WIB</small>}</div></div><div className="schedule-detail-actions"><button className="confirm-stop-button" onClick={() => onNavigate('/factory/receipts')} disabled={current.status !== 'RECEIVED'}><Icon name="check" size={12}/> Lihat Laporan Penerima</button><button className="track-map-button" onClick={() => onNavigate('/factory/map')}><Icon name="pin" size={12}/> Pantau Stok Toko</button></div></> : <div className="schedule-empty">Pilih tanggal dengan kiriman atau buat kiriman baru.</div>}</aside></section>
+    <FactoryMobileNav path="/factory/schedule" onNavigate={onNavigate}/>
   </main>;
 }

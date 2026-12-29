@@ -1,0 +1,323 @@
+.buyer-empty-state,
+.buyer-page-error,
+.buyer-inline-error,
+.notification-delivery-note,
+.security-note {
+  margin: 10px 2px;
+  color: #58645b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.buyer-page-error,
+.buyer-inline-error { color: #ad3f32; }
+.notification-delivery-note,.security-note { padding: 10px 12px; border-radius: 10px; background: #f2f5f2; }
+.buyer-desktop-logout { min-height: 40px; margin-top: auto; border: 0; background: transparent; color: #a64839; text-align: left; font-size: 13px; }
+.buyer-desktop-user { margin-top: 8px; }
+.scan-storage-label { display: grid; gap: 5px; margin-top: 10px; color: #47544b; font-size: 13px; }
+.scan-storage-label select { min-height: 40px; padding: 0 10px; border: 1px solid #dce6de; border-radius: 9px; background: #fff; color: #263a2c; font-size: 14px; }
+.scan-save-bottle { min-height: 42px; margin-top: 9px; padding: 0 14px; border: 0; border-radius: 12px; background: #168151; color: #fff; font-size: 14px; font-weight: 650; }
+.scan-save-bottle:disabled { opacity: .6; }
+.scan-retry-button { min-height: 40px; margin-top: 8px; padding: 0 12px; border: 1px solid #cbded0; border-radius: 10px; background: #fff; color: #206b43; font-size: 12px; }
+.scan-status { margin: 9px 0 0; font-size: 13px; }
+.bottle-consumed-button { min-height: 38px; flex: none; padding: 0 10px; border: 1px solid #c9dfcf; border-radius: 10px; background: #f2f9f4; color: #176b42; font-size: 12px; }
+.fridge-bottle-card.done { border-color: #d9e3da; background: #f7f9f7; }
+.fridge-bottle-card.done .fridge-bottle-icon { background: #e8eee9; color: #68766b; }
+.password-change label { display: grid; gap: 5px; color: #515e54; font-size: 13px; }
+.password-change input { width: 100%; min-height: 40px; padding: 0 10px; font-size: 14px; }
+.notification-row .toggle-switch { width: 48px; height: 28px; flex: none; }
+.notification-row .toggle-switch i { width: 20px; height: 20px; }
+.notification-row .toggle-switch.on i { transform: translateX(20px); }
+.map-marker.selected { outline: 3px solid #8dcaa2; z-index: 3; }
+.buyer-auth-strength small { font-size: 11px; }
+.buyer-auth-strength.strength-1 i:first-child { background: #d35a44; }
+.buyer-auth-strength.strength-2 i:nth-child(-n+2) { background: #d9a528; }
+.buyer-auth-strength.strength-3 i { background: #168151; }
+.nearby-location-prompt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border-radius: 10px; background: #f1f7f2; }
+.nearby-location-prompt p { margin: 0; color: #4e5e52; font-size: 13px; }
+.nearby-location-prompt button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #168151; color: #fff; font-size: 13px; }
+
+@media (min-width: 600px) {
+  .buyer-auth-card h2 { font-size: 25px; }
+  .buyer-auth-subline,.buyer-auth-description { font-size: 14px; }
+  .buyer-auth-field-group { font-size: 13px; }
+  .buyer-auth-field-group .auth-field { min-height: 46px; height: auto; }
+  .buyer-auth-field-group .auth-field input { font-size: 15px; }
+  .buyer-auth-options,.buyer-auth-check,.buyer-auth-footer { font-size: 12px; }
+  .buyer-auth-options input,.buyer-auth-check input { width: 16px; height: 16px; }
+  .buyer-auth-submit { min-height: 48px; font-size: 14px; }
+  .buyer-auth-divider { font-size: 12px; }
+  .buyer-auth-social button { min-height: 42px; height: auto; font-size: 12px; }
+  .buyer-auth-notice,.buyer-auth-message { font-size: 12px; }
+  .buyer-auth-recovery-tabs button { min-height: 38px; height: auto; font-size: 12px; }
+  .buyer-page.buyer-chat-page { width: 100%; max-width: 1120px; height: 100dvh; min-height: 600px; margin: 0 auto; padding: 28px; }
+  .buyer-chat-header { height: 58px; gap: 12px; }
+  .assistant-avatar { width: 42px; height: 42px; }
+  .buyer-chat-header h1 { font-size: 18px; }
+  .buyer-chat-header small { font-size: 12px; }
+  .buyer-chat-header>button { min-height: 40px; font-size: 12px; }
+  .chat-day-separator span { font-size: 11px; }
+  .assistant-message>b { font-size: 12px; }
+  .assistant-message p { font-size: 14px; }
+  .assistant-message small { font-size: 11px; }
+  .user-message { font-size: 13px; }
+  .quick-replies>span { font-size: 11px; }
+  .quick-replies button { min-height: 40px; height: auto; font-size: 12px; }
+  .buyer-chat-composer { height: 50px; }
+  .buyer-chat-composer input,.buyer-chat-composer button { font-size: 13px; }
+  .buyer-app-page { grid-template-columns: clamp(160px, 18vw, 240px) minmax(0, 1fr); }
+  .buyer-desktop-brand b { font-size: 16px; }
+  .buyer-desktop-brand small { font-size: 11px; }
+  .buyer-desktop-sidebar nav { gap: 6px; }
+  .buyer-desktop-sidebar nav button { min-height: 42px; padding: 5px 9px; gap: 9px; border-radius: 8px; font-size: 13px; white-space: normal; }
+  .buyer-desktop-logout { margin-top: auto; }
+  .buyer-desktop-user { min-height: 58px; margin-top: 8px; }
+  .buyer-desktop-user b { font-size: 12px; }
+  .buyer-desktop-user small { font-size: 10px; }
+  .buyer-desktop-topbar { min-height: 68px; }
+  .buyer-desktop-topbar h1 { font-size: 20px; }
+  .buyer-desktop-topbar p { font-size: 13px; }
+  .buyer-desktop-topbar>button { min-height: 40px; padding-inline: 14px; font-size: 13px; }
+  .buyer-hero { padding: 22px; }
+  .hero-tag,.buyer-hero p,.buyer-hero>button { font-size: 13px; }
+  .buyer-hero h1 { font-size: clamp(21px, 2vw, 31px); }
+  .buyer-hero>button { min-height: 44px; }
+  .buyer-summary-grid>button { min-height: 112px; padding: 14px; }
+  .buyer-summary-grid>button>small,.buyer-summary-grid em { font-size: 12px; }
+  .buyer-summary-grid b { font-size: 14px; }
+  .home-section-title>b,.history-row>div b,.stock-row b { font-size: 13px; }
+  .home-section-title>button,.history-row>div small,.stock-row small,.stock-row em { font-size: 11px; }
+  .history-row { min-height: 58px; }
+  .buyer-freezer-card>span,.buyer-freezer-card>div small,.buyer-freezer-card>div strong,.buyer-freezer-card>em { font-size: 11px; }
+  .buyer-freezer-card>b { font-size: 15px; }
+  .stock-map-link { min-height: 38px; font-size: 12px; }
+  .account-identity b,.notification-row b,.account-detail-row b,.help-topic b { font-size: 14px; }
+  .account-identity small,.account-identity em,.notification-row small,.account-detail-row small,.help-topic small { font-size: 12px; }
+  .account-page-header>b,.settings-top>b { font-size: 17px; }
+  .profile-form>label { font-size: 13px; }
+  .profile-form>label>div,.password-change input { min-height: 42px; }
+  .profile-form input { font-size: 14px; }
+  .account-save { min-height: 42px; font-size: 13px; }
+  .settings-row b,.settings-profile b { font-size: 14px; }
+  .settings-row small,.settings-profile small { font-size: 12px; }
+  .settings-group h2 { font-size: 11px; }
+  .settings-row { min-height: 58px; height: auto; }
+  .settings-profile { min-height: 72px; height: auto; }
+  .logout-button { min-height: 44px; height: auto; font-size: 13px; }
+  .settings-overview-user b { font-size: 14px; }
+  .settings-overview-user small,.settings-overview-stat small { font-size: 11px; }
+  .settings-overview-stat b { font-size: 13px; }
+  .settings-tabs button { min-height: 36px; padding-inline: 11px; font-size: 11px; }
+  .settings-profile-form h2,.settings-quick-card h2,.settings-device-card h2 { font-size: 14px; }
+  .settings-profile-form>p { font-size: 12px; }
+  .settings-form-fields>label { font-size: 12px; }
+  .settings-form-fields>label>div { min-height: 38px; }
+  .settings-form-fields input { font-size: 13px; }
+  .fridge-summary-card>div>b { font-size: 16px; }
+  .fridge-summary-card>div>small,.fridge-summary-card>div>p { font-size: 12px; }
+  .fridge-summary-card>button,.fridge-filter-tabs>button { min-height: 36px; font-size: 12px; }
+  .fridge-bottle-detail>b { font-size: 13px; }
+  .fridge-bottle-detail>small { font-size: 11px; }
+  .fridge-bottle-status>span,.fridge-bottle-status>em { font-size: 10px; }
+  .fridge-side-card>h2 { font-size: 14px; }
+  .fridge-side-card>article b,.fridge-side-card>article small,.fridge-side-card>p,.fridge-completed>div>b,.fridge-completed>div>small { font-size: 11px; }
+  .scan-controls { padding: 18px; }
+  .scan-actions button,.scan-gallery-button { min-height: 42px; font-size: 12px; }
+  .manual-code-form input { min-height: 42px; font-size: 14px; }
+  .manual-code-form button { min-height: 42px; font-size: 13px; }
+  .scan-result { font-size: 14px; }
+  .scan-result span,.scan-result small { font-size: 12px; }
+  .map-marker { max-width: 45%; overflow: hidden; padding: 7px 9px; font-size: 11px; text-overflow: ellipsis; }
+  .map-store-sheet { width: min(380px, 34vw); padding: 16px; }
+  .map-sheet-heading b,.map-selected-store b { font-size: 15px; }
+  .map-sheet-heading small,.map-selected-store small,.map-store-legend,.map-nearby-list>button b,.map-nearby-list>button small,.map-nearby-list>button em { font-size: 11px; }
+  .map-sheet-heading button,.recommendation,.map-nearby-list>button { min-height: 38px; font-size: 11px; }
+  .map-store-sheet>h2 { font-size: 15px; }
+  .map-scan,.map-see-more { min-height: 42px; font-size: 12px; }
+}
+
+@media (max-width: 599px) {
+  .buyer-auth-brand .auth-brand { font-size: 16px; }
+  .buyer-auth-brand>small { font-size: 10px; }
+  .buyer-auth-copy h1 { font-size: 27px; }
+  .buyer-auth-copy p { font-size: 14px; line-height: 1.5; }
+  .buyer-auth-art { height: 170px; }
+  .buyer-auth-panel { padding-inline: 14px; }
+  .buyer-auth-card { padding: 20px; }
+  .buyer-auth-card h2 { font-size: 24px; }
+  .buyer-auth-subline,.buyer-auth-description { font-size: 13px; }
+  .buyer-auth-field-group { font-size: 12px; }
+  .buyer-auth-field-group .auth-field { min-height: 46px; height: auto; }
+  .buyer-auth-field-group .auth-field input { font-size: 16px; }
+  .buyer-auth-options,.buyer-auth-check,.buyer-auth-footer { font-size: 12px; }
+  .buyer-auth-options input,.buyer-auth-check input { width: 17px; height: 17px; }
+  .buyer-auth-submit { min-height: 48px; font-size: 14px; }
+  .buyer-auth-divider { font-size: 12px; }
+  .buyer-auth-social button { min-height: 44px; height: auto; font-size: 12px; }
+  .buyer-auth-notice,.buyer-auth-message { font-size: 12px; }
+  .buyer-auth-recovery-tabs button { min-height: 38px; height: auto; font-size: 11px; }
+  .buyer-page.buyer-chat-page { width: 100%; max-width: none; height: 100dvh; min-height: 0; padding: 16px 14px max(16px, env(safe-area-inset-bottom)); }
+  .buyer-chat-header { height: 48px; gap: 10px; }
+  .assistant-avatar { width: 38px; height: 38px; }
+  .buyer-chat-header h1 { font-size: 15px; }
+  .buyer-chat-header small { font-size: 11px; }
+  .buyer-chat-header>button { min-height: 40px; padding-inline: 10px; font-size: 11px; }
+  .chat-day-separator span { font-size: 10px; }
+  .assistant-message { padding: 12px; }
+  .assistant-message>b { font-size: 11px; }
+  .assistant-message p { font-size: 13px; }
+  .assistant-message small { font-size: 10px; }
+  .user-message { font-size: 12px; }
+  .quick-replies>span { font-size: 10px; }
+  .quick-replies button { min-height: 40px; height: auto; padding-inline: 12px; font-size: 11px; }
+  .buyer-chat-composer { min-height: 48px; height: 48px; }
+  .buyer-chat-composer input,.buyer-chat-composer button { font-size: 12px; }
+  .buyer-app-page:not(.scan-page):not(.nearby-page) { padding: 16px 14px 78px; }
+  .buyer-home-header { height: 44px; gap: 10px; }
+  .buyer-home-header b { font-size: 16px; }
+  .buyer-home-header small { font-size: 12px; }
+  .header-round,.profile-dot { width: 40px; height: 40px; font-size: 17px; }
+  .buyer-hero { margin-top: 8px; padding: 18px; border-radius: 17px; }
+  .hero-tag { padding: 6px 9px; font-size: 11px; }
+  .buyer-hero h1 { max-width: 78%; font-size: 25px; line-height: 1.18; }
+  .buyer-hero p { max-width: 80%; font-size: 14px; }
+  .buyer-hero>button { min-height: 48px; margin-top: 14px; font-size: 14px; }
+  .buyer-summary-grid { gap: 9px; margin-top: 10px; }
+  .buyer-summary-grid>button { min-height: 108px; padding: 11px; border-radius: 13px; }
+  .summary-icon,.history-icon { width: 32px; height: 32px; }
+  .buyer-summary-grid>button>small { top: 12px; right: 10px; font-size: 11px; }
+  .buyer-summary-grid b { margin-top: 8px; font-size: 13px; }
+  .buyer-summary-grid em { font-size: 11px; }
+  .buyer-home-section { margin-top: 15px; }
+  .home-section-title { margin-bottom: 8px; }
+  .home-section-title>b { font-size: 14px; }
+  .home-section-title>button { min-height: 34px; font-size: 11px; }
+  .history-row { min-height: 56px; height: auto; margin-top: 6px; padding: 8px; gap: 8px; }
+  .history-row>div b { font-size: 12px; }
+  .history-row>div small { font-size: 10px; line-height: 1.35; }
+  .history-row>strong { font-size: 10px; }
+  .buyer-freezer-card { min-height: 160px; padding: 13px; }
+  .buyer-freezer-card>span,.buyer-freezer-card>div small,.buyer-freezer-card>div strong { font-size: 11px; }
+  .buyer-freezer-card>b { font-size: 16px; }
+  .buyer-freezer-card>div { min-height: 34px; height: auto; }
+  .buyer-freezer-card>em { min-height: 40px; font-size: 12px; }
+  .stock-map-link { min-height: 44px; margin-top: 8px; font-size: 13px; }
+  .buyer-bottom-nav { height: 68px; padding: 5px 4px max(5px, env(safe-area-inset-bottom)); }
+  .buyer-bottom-nav button { min-width: 64px; min-height: 50px; height: auto; gap: 3px; font-size: 11px; }
+  .buyer-bottom-nav button span { font-size: 19px; line-height: 20px; }
+  .buyer-bottom-nav button:nth-child(2).active { min-width: 86px; font-size: 11px; }
+  .account-page { padding: 0 14px 82px; }
+  .account-page-header { height: 48px; gap: 10px; }
+  .account-page-header button { width: 38px; height: 38px; font-size: 22px; }
+  .account-page-header>b { font-size: 16px; }
+  .account-subtitle { margin-bottom: 10px; font-size: 12px; }
+  .account-identity { min-height: 64px; height: auto; padding: 9px; gap: 10px; }
+  .account-identity>span { width: 40px; height: 40px; font-size: 16px; }
+  .account-identity b { font-size: 13px; }
+  .account-identity small,.account-identity em { font-size: 10px; }
+  .profile-form { padding: 12px; }
+  .profile-form>label { margin: 8px 0; font-size: 12px; }
+  .profile-form>label>div { min-height: 44px; height: auto; margin-top: 5px; padding: 0 10px; }
+  .profile-form input { min-height: 42px; font-size: 14px; }
+  .account-save { min-height: 46px; height: auto; font-size: 13px; }
+  .account-saved,.buyer-inline-error { font-size: 12px; }
+  .account-detail-card { border-radius: 13px; }
+  .notification-row { min-height: 68px; padding: 10px; gap: 10px; }
+  .notification-row b,.account-detail-row b,.help-topic b { font-size: 12px; }
+  .notification-row small,.account-detail-row small,.help-topic small { font-size: 10px; }
+  .account-detail-icon { width: 38px; height: 38px; }
+  .toggle-switch { width: 48px; height: 28px; }
+  .toggle-switch i { width: 20px; height: 20px; }
+  .toggle-switch.on i { transform: translateX(20px); }
+  .help-topic { min-height: 68px; padding: 10px 2px; gap: 9px; }
+  .help-answer { margin-left: 45px; padding: 9px; font-size: 11px; }
+  .help-pill { font-size: 10px; }
+  .about-card { padding: 12px; }
+  .about-brand { min-height: 58px; height: auto; padding: 8px; }
+  .about-brand b { font-size: 13px; }
+  .about-brand small { font-size: 10px; }
+  .about-card h2 { font-size: 11px; }
+  .account-detail-row { min-height: 48px; padding: 8px; gap: 9px; }
+  .account-detail-row em { font-size: 10px; }
+  .account-detail-row i { font-size: 18px; }
+  .password-change { padding: 10px; gap: 9px; }
+  .password-change input { min-height: 44px; font-size: 14px; }
+  .settings-page { padding: 0 12px 82px; }
+  .settings-top { height: 48px; }
+  .settings-top button { width: 38px; height: 38px; font-size: 22px; }
+  .settings-top>b { font-size: 16px; }
+  .settings-profile { min-height: 66px; height: auto; margin-bottom: 12px; padding: 10px; gap: 10px; }
+  .settings-profile>span { width: 40px; height: 40px; font-size: 15px; }
+  .settings-profile b,.settings-row b { font-size: 12px; }
+  .settings-profile small,.settings-row small { font-size: 10px; }
+  .settings-group { margin-top: 14px; }
+  .settings-group h2 { margin-bottom: 6px; font-size: 10px; }
+  .settings-row { min-height: 52px; height: auto; padding: 8px; gap: 9px; }
+  .setting-icon { width: 34px; height: 34px; }
+  .logout-button { min-height: 44px; height: auto; margin-top: 14px; font-size: 13px; }
+  .buyer-fridge-page { padding: 12px 12px 82px; }
+  .buyer-fridge-page .buyer-desktop-topbar { min-height: 52px; }
+  .buyer-fridge-page .buyer-desktop-topbar h1 { font-size: 20px; }
+  .buyer-fridge-page .buyer-desktop-topbar p { font-size: 12px; }
+  .fridge-layout { display: block; }
+  .fridge-main-column,.fridge-side-column { gap: 10px; margin-top: 8px; }
+  .fridge-summary-card { min-height: 80px; padding: 10px; gap: 9px; }
+  .fridge-summary-card>span { width: 38px; height: 38px; }
+  .fridge-summary-card>div>b { font-size: 14px; }
+  .fridge-summary-card>div>small { font-size: 10px; }
+  .fridge-summary-card>div>p { display: none; }
+  .fridge-summary-card>button { min-height: 40px; padding-inline: 10px; font-size: 11px; }
+  .fridge-filter-tabs { margin: 10px 0; gap: 6px; }
+  .fridge-filter-tabs>button { min-height: 38px; padding-inline: 10px; font-size: 11px; }
+  .fridge-bottle-card { min-height: 74px; flex-wrap: wrap; padding: 9px; gap: 8px; }
+  .fridge-bottle-icon { width: 34px; height: 34px; }
+  .fridge-bottle-detail { min-width: calc(100% - 90px); }
+  .fridge-bottle-detail>b { font-size: 12px; white-space: normal; }
+  .fridge-bottle-detail>small { font-size: 10px; }
+  .fridge-bottle-status { margin-left: auto; }
+  .fridge-bottle-status>span,.fridge-bottle-status>em { font-size: 10px; }
+  .bottle-consumed-button { min-height: 40px; width: 100%; font-size: 12px; }
+  .fridge-side-card { margin-top: 8px; padding: 12px; }
+  .fridge-side-card>h2 { font-size: 14px; }
+  .fridge-side-card>article { min-height: 45px; }
+  .fridge-side-card>article b,.fridge-side-card>article small,.fridge-side-card>p,.fridge-completed>div>b,.fridge-completed>div>small { font-size: 11px; }
+  .scan-page { min-height: 100dvh; height: 100dvh; padding-bottom: 68px; }
+  .scan-top { height: 54px; padding-inline: 14px; }
+  .scan-top button { width: 40px; height: 40px; font-size: 22px; }
+  .scan-top b { font-size: 12px; }
+  .camera-preview { min-height: 250px; }
+  .scan-corners { width: min(58vw, 220px); height: min(58vw, 220px); }
+  .scan-instruction { bottom: 14px; max-width: calc(100% - 24px); white-space: normal; text-align: center; font-size: 12px; }
+  .scan-controls { padding: 12px 14px 16px; }
+  .scan-actions button,.scan-gallery-button { min-height: 46px; height: auto; font-size: 12px; }
+  .manual-code-form input,.manual-code-form button { min-height: 46px; height: auto; font-size: 13px; }
+  .scan-result { gap: 7px; padding: 12px; font-size: 14px; }
+  .scan-result span,.scan-result small { font-size: 12px; line-height: 1.4; }
+  .scan-storage-label { font-size: 12px; }
+  .scan-save-bottle { width: 100%; min-height: 46px; font-size: 13px; }
+  .nearby-page { min-height: 100dvh; height: 100dvh; padding-bottom: 68px; }
+  .nearby-content { display: flex !important; min-height: 0; flex: 1; flex-direction: column; }
+  .nearby-top { height: 52px; padding-inline: 14px; }
+  .nearby-top>b { font-size: 15px; }
+  .nearby-top button:first-child { width: 40px; height: 40px; font-size: 22px; }
+  .nearby-top button:last-child { min-height: 38px; font-size: 11px; }
+  .nearby-map { flex: 1; min-height: 200px; }
+  .map-marker { max-width: 48%; overflow: hidden; padding: 7px 8px; font-size: 10px; text-overflow: ellipsis; }
+  .map-store-sheet { max-height: 43dvh; overflow: auto; padding: 10px 12px 14px; }
+  .map-sheet-heading { display: flex; align-items: center; }
+  .map-sheet-heading b { font-size: 14px; }
+  .map-sheet-heading small { font-size: 10px; }
+  .map-sheet-heading button { min-height: 38px; font-size: 10px; }
+  .map-store-legend,.map-selected-store,.map-nearby-list,.map-see-more { display: flex; }
+  .map-store-legend { gap: 12px; margin: 8px 0; font-size: 10px; }
+  .map-selected-store { min-height: 48px; font-size: 12px; }
+  .map-selected-store b { font-size: 12px; }
+  .map-selected-store small { font-size: 10px; }
+  .map-scan { min-height: 44px; height: auto; font-size: 12px; }
+  .map-store-sheet h2 { margin: 12px 0 5px; font-size: 14px; }
+  .map-nearby-list { display: grid; gap: 6px; }
+  .map-nearby-list>button { height: auto; min-height: 54px; gap: 8px; padding: 7px; }
+  .map-nearby-list>button>i { width: 9px; height: 9px; }
+  .map-nearby-list>button b { font-size: 11px; }
+  .map-nearby-list>button small,.map-nearby-list>button em { font-size: 10px; }
+  .map-see-more { min-height: 38px; height: auto; margin-top: 8px; font-size: 11px; }
+}

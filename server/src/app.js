@@ -18,8 +18,12 @@ import { chatRouter } from './routes/chat.js';
 import { batchesRouter } from './routes/batches.js';
 import { qrRouter } from './routes/qr.js';
 import { agentRouter, briefRouter } from './routes/reports.js';
+import { traceabilityRouter } from './routes/traceability.js';
+import { feedbackRouter } from './routes/feedback.js';
 import { createHub } from './services/sse.js';
 import { recalcStores } from './services/status.js';
+import { buyerRouter } from './routes/buyer.js';
+import { productsRouter } from './routes/products.js';
 
 const DEFAULT_CLIENT_DIR = resolve(import.meta.dirname, '../../client/dist');
 const PgStore = connectPgSimple(session);
@@ -72,6 +76,7 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, ai = createAi() } = 
   app.locals.stockChanged = async (storeIds, trigger) => {
     try {
       await recalc(storeIds);
+      hub.broadcast('TRACEABILITY_UPDATED', {});
       agent.schedule(trigger); // tidak ditunggu: toko tidak perlu menunggu AI
     } catch (e) {
       console.error('Gagal menghitung ulang status:', e);
@@ -103,6 +108,7 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, ai = createAi() } = 
     }),
   );
   app.use('/api/auth', authRouter());
+  app.use('/api/buyer', buyerRouter);
   app.use('/api/events', eventsRouter);
   app.use('/api/shipments', shipmentsRouter);
   app.use('/api/stores', storesRouter);
@@ -111,7 +117,10 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, ai = createAi() } = 
   app.use('/api/chat', chatRouter());
   app.use('/api/brief', briefRouter);
   app.use('/api/agent', agentRouter);
+  app.use('/api/traceability', traceabilityRouter);
+  app.use('/api/feedback', feedbackRouter);
   app.use('/api/batches', batchesRouter);
+  app.use('/api/products', productsRouter);
   app.use('/api', monitoringRouter);
   app.use('/api', (req, res, next) => next(notFound('Endpoint tidak ada')));
 

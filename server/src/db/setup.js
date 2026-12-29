@@ -12,7 +12,7 @@ export async function setup() {
   const db = await pool.connect();
   try {
     await db.query('BEGIN');
-    await db.query(`DROP TABLE IF EXISTS agent_actions_log, store_context_memory, redistributions,
+    await db.query(`DROP TABLE IF EXISTS product_feedback, agent_actions_log, store_context_memory, redistributions,
       shipments, stock_events, store_inventory_batches, batches, products, users, stores CASCADE`);
     await db.query(schema);
     // Akun dibuat ulang, jadi sesi login lama harus hilang.

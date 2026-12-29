@@ -10,6 +10,7 @@
     "start": "node server.js",
     "dev": "node --watch --env-file=.env server.js",
     "db:setup": "node --env-file=.env src/db/setup.js",
+    "db:migrate": "node --env-file=.env src/db/migrate.js",
     "test": "node --env-file=.env --test --test-concurrency=1 test/*.test.js"
   },
   "dependencies": {

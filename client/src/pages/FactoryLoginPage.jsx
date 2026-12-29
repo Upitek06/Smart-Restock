@@ -68,9 +68,11 @@ export default function FactoryLoginPage({ onNavigate, onLogin }) {
   const [remember, setRemember] = useState(true);
   const [message, setMessage] = useState('');
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
-    onLogin('factory');
+    setMessage('');
+    try { await onLogin({ email: identifier, password, role: 'PABRIK', remember_me: remember }); }
+    catch (error) { setMessage(error.message || 'Login gagal. Periksa email dan kata sandi.'); }
   }
 
   return <main className="factory-login-page">
@@ -88,8 +90,8 @@ export default function FactoryLoginPage({ onNavigate, onLogin }) {
       </div>
 
       <form className="factory-login-form" onSubmit={submit}>
-        <label className="factory-field-label" htmlFor="factory-identifier">Email atau Nomor HP</label>
-        <div className="factory-input-wrap"><span><Icon name="mail" size={15}/></span><input id="factory-identifier" type="text" value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="nama@perusahaan.co.id" autoComplete="username" required/></div>
+        <label className="factory-field-label" htmlFor="factory-identifier">Email</label>
+        <div className="factory-input-wrap"><span><Icon name="mail" size={15}/></span><input id="factory-identifier" type="email" value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="nama@perusahaan.co.id" autoComplete="username" required/></div>
 
         <label className="factory-field-label factory-password-label" htmlFor="factory-password">Kata Sandi</label>
         <div className="factory-input-wrap"><span><Icon name="lock" size={15}/></span><input id="factory-password" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="Masukkan kata sandi" autoComplete="current-password" required minLength={8}/><button type="button" className="factory-password-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}><Icon name="eye" size={15}/></button></div>
@@ -98,10 +100,6 @@ export default function FactoryLoginPage({ onNavigate, onLogin }) {
         <button className="factory-login-submit" type="submit">Masuk <Icon name="arrow" size={15}/></button>
       </form>
 
-      <div className="factory-social-options">
-        <button type="button" onClick={() => setMessage('Login Google belum tersedia untuk akun demo ini.')}><span className="google-mark">G</span> Google</button>
-        <button type="button" onClick={() => setMessage('Login Apple belum tersedia untuk akun demo ini.')}><Icon name="apple" size={14}/> Apple</button>
-      </div>
       {message && <p className="factory-login-message" role="status">{message}</p>}
       <p className="factory-login-register">Belum punya akun? <button type="button" onClick={() => onNavigate('/register/factory')}>Daftar</button></p>
     </section>

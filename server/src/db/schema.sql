@@ -15,10 +15,49 @@ CREATE TABLE users (
   id             SERIAL PRIMARY KEY,
   email          TEXT NOT NULL UNIQUE,
   password_hash  TEXT NOT NULL,
-  role           TEXT NOT NULL CHECK (role IN ('PABRIK','TOKO')),
+  role           TEXT NOT NULL CHECK (role IN ('PABRIK','TOKO','PEMBELI')),
   store_id       INT REFERENCES stores(id),
   CHECK ((role = 'TOKO') = (store_id IS NOT NULL))
 );
+
+CREATE TABLE buyer_profiles (
+  user_id       INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  full_name     TEXT NOT NULL,
+  phone         TEXT,
+  address       TEXT NOT NULL DEFAULT '',
+  home_lat      DOUBLE PRECISION,
+  home_lon      DOUBLE PRECISION,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK ((home_lat IS NULL) = (home_lon IS NULL)),
+  CHECK (home_lat IS NULL OR (home_lat BETWEEN -90 AND 90 AND home_lon BETWEEN -180 AND 180))
+);
+CREATE UNIQUE INDEX buyer_profiles_phone_unique ON buyer_profiles(phone) WHERE phone IS NOT NULL;
+
+CREATE TABLE factory_profiles (
+  user_id       INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  full_name     TEXT NOT NULL,
+  business_name TEXT NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE buyer_notification_preferences (
+  user_id             INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  fridge_daily        BOOLEAN NOT NULL DEFAULT true,
+  expiration_reminder BOOLEAN NOT NULL DEFAULT true,
+  nearby_stock        BOOLEAN NOT NULL DEFAULT false,
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE buyer_password_resets (
+  id          BIGSERIAL PRIMARY KEY,
+  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash  TEXT NOT NULL UNIQUE,
+  expires_at  TIMESTAMPTZ NOT NULL,
+  consumed_at TIMESTAMPTZ,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX buyer_password_resets_user ON buyer_password_resets(user_id, created_at DESC);
 
 CREATE TABLE products (
   id                SERIAL PRIMARY KEY,
@@ -37,9 +76,22 @@ CREATE TABLE batches (
   produced_at  DATE NOT NULL,
   expired_at   DATE NOT NULL,
   qr_token     TEXT NOT NULL UNIQUE,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   total_qty    INT NOT NULL CHECK (total_qty > 0),
   CHECK (expired_at > produced_at)
 );
+
+CREATE TABLE buyer_bottles (
+  id                BIGSERIAL PRIMARY KEY,
+  user_id           INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  batch_id          INT NOT NULL REFERENCES batches(id),
+  storage_location  TEXT NOT NULL DEFAULT 'KULKAS' CHECK (storage_location IN ('KULKAS','FREEZER')),
+  status            TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','CONSUMED','DISCARDED')),
+  scanned_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX buyer_bottles_recent ON buyer_bottles(user_id, scanned_at DESC);
+CREATE INDEX buyer_bottles_active ON buyer_bottles(user_id, status, scanned_at DESC);
 
 CREATE TABLE store_inventory_batches (
   id             SERIAL PRIMARY KEY,
@@ -75,6 +127,18 @@ CREATE TABLE shipments (
   store_id     INT NOT NULL REFERENCES stores(id),
   qty          INT NOT NULL CHECK (qty > 0),
   status       TEXT NOT NULL DEFAULT 'SHIPPED' CHECK (status IN ('SHIPPED','RECEIVED')),
+  received_qty INT CHECK (received_qty IS NULL OR (received_qty > 0 AND received_qty <= qty)),
+  damaged_qty  INT NOT NULL DEFAULT 0 CHECK (damaged_qty >= 0 AND (received_qty IS NULL OR damaged_qty <= received_qty)),
+  receiver_note TEXT,
+  evidence_ref TEXT,
+  report_status TEXT NOT NULL DEFAULT 'NONE' CHECK (report_status IN
+    ('NONE','OPEN','ACKNOWLEDGED','RETURN_REQUESTED','RETURN_PROCESSING','RESOLVED')),
+  report_action_note TEXT,
+  report_updated_by INT REFERENCES users(id),
+  report_updated_at TIMESTAMPTZ,
+  driver_name  TEXT,
+  vehicle_plate TEXT,
+  eta_at       TIMESTAMPTZ,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   received_at  TIMESTAMPTZ
 );
@@ -129,3 +193,23 @@ CREATE TABLE agent_actions_log (
   decided_by         INT REFERENCES users(id),
   created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE TABLE product_feedback (
+  id                 BIGSERIAL PRIMARY KEY,
+  store_id           INT NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+  user_id            INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  product_name       TEXT NOT NULL,
+  batch_code         TEXT,
+  packaging_rating   SMALLINT NOT NULL CHECK (packaging_rating BETWEEN 1 AND 5),
+  temperature_rating SMALLINT NOT NULL CHECK (temperature_rating BETWEEN 1 AND 5),
+  freshness_rating   SMALLINT NOT NULL CHECK (freshness_rating BETWEEN 1 AND 5),
+  sales_speed        TEXT NOT NULL CHECK (sales_speed IN ('FAST','NORMAL','SLOW')),
+  comment            TEXT NOT NULL,
+  status             TEXT NOT NULL DEFAULT 'NEW' CHECK (status IN ('NEW','FOLLOW_UP','REVIEWED')),
+  review_note        TEXT,
+  reviewed_by        INT REFERENCES users(id),
+  reviewed_at        TIMESTAMPTZ,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX product_feedback_recent ON product_feedback(created_at DESC);
+CREATE INDEX product_feedback_status ON product_feedback(status, created_at DESC);

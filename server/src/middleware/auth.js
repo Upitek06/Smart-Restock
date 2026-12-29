@@ -1,8 +1,12 @@
 import { pool } from '../db/pool.js';
 import { ApiError, forbidden } from './error.js';
 
-export const USER_QUERY = `SELECT u.id, u.role, u.store_id, s.name AS store_name
-  FROM users u LEFT JOIN stores s ON s.id = u.store_id WHERE u.id = $1`;
+export const USER_QUERY = `SELECT u.id, u.email, u.role, u.store_id, s.name AS store_name,
+    coalesce(bp.full_name, fp.full_name) AS full_name, fp.business_name,
+    bp.phone, bp.address, bp.home_lat, bp.home_lon
+  FROM users u LEFT JOIN stores s ON s.id = u.store_id
+  LEFT JOIN buyer_profiles bp ON bp.user_id = u.id
+  LEFT JOIN factory_profiles fp ON fp.user_id = u.id WHERE u.id = $1`;
 
 /** requireAuth() = harus login. requireAuth('PABRIK') = harus login dengan peran itu. */
 export function requireAuth(...roles) {

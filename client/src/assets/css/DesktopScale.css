@@ -6,7 +6,7 @@
   .qr-app,
   .schedule-app {
     box-sizing: border-box;
-    width: 74.074%;
+    width: 100%;
     margin-inline: auto;
     zoom: 1.35;
   }

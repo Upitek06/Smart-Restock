@@ -43,7 +43,7 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin }) 
   const [message, setMessage] = useState('');
   const current = config[mode] || config.login;
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     setMessage('');
     if (mode === 'login') {
@@ -51,7 +51,11 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin }) 
         setMessage(`Kode OTP WhatsApp sudah dikirim ke ${contact}.`);
         return;
       }
-      onLogin?.('seller');
+      try {
+        await onLogin?.({ email: contact.trim(), password });
+      } catch (error) {
+        setMessage(error.message || 'Login gagal. Periksa email dan kata sandi.');
+      }
       return;
     }
     if (mode === 'register') {

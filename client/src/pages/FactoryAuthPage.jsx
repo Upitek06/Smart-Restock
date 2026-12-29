@@ -43,37 +43,31 @@ function AuthArtwork({ mode }) {
 
 const copy = {
   register: { title: 'Buat Akun Pabrik Baru', description: 'Lengkapi data usaha untuk mulai mengelola distribusi.' },
-  forgot: { title: 'Lupa Kata Sandi?', description: 'Masukkan email atau nomor HP terdaftar untuk menerima kode verifikasi.' },
-  reset: { title: 'Kata Sandi Baru', description: 'Masukkan kode verifikasi dan buat kata sandi baru.' },
+  forgot: { title: 'Pemulihan Kata Sandi', description: 'Pemulihan mandiri akun pabrik belum tersedia.' },
+  reset: { title: 'Atur Ulang Kata Sandi', description: 'Pemulihan mandiri akun pabrik belum tersedia.' },
 };
 
-export default function FactoryAuthPage({ mode, onNavigate }) {
+export default function FactoryAuthPage({ mode, onNavigate, onRegister }) {
   const [name, setName] = useState('');
   const [business, setBusiness] = useState('');
-  const [identifier, setIdentifier] = useState('');
-  const [code, setCode] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
-  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const config = copy[mode];
 
-  function submit(event) {
+  async function register(event) {
     event.preventDefault();
-    if (mode === 'register') {
-      setMessage('Data pendaftaran siap dikirim. Tim JalurStok akan membantu aktivasi akun pabrik Anda.');
-      return;
-    }
-    if (mode === 'forgot') {
-      setMessage('Kode verifikasi sudah dikirim. Periksa email atau WhatsApp Anda.');
-      return;
-    }
-    if (password !== confirm) {
-      setMessage('Konfirmasi kata sandi belum sama.');
-      return;
-    }
-    setMessage('Kata sandi berhasil diperbarui. Silakan masuk kembali.');
+    if (password !== confirm) { setError('Konfirmasi kata sandi belum sama.'); return; }
+    if (!agreed) { setError('Setujui syarat penggunaan untuk melanjutkan.'); return; }
+    setBusy(true);
+    setError('');
+    try {
+      await onRegister({ name, business, email, password });
+    } catch (requestError) { setError(requestError.message || 'Pendaftaran gagal.'); }
+    finally { setBusy(false); }
   }
 
   return <main className="factory-login-page factory-auth-page">
@@ -85,42 +79,22 @@ export default function FactoryAuthPage({ mode, onNavigate }) {
       <div className="factory-login-illustration factory-auth-illustration"><AuthArtwork mode={mode}/></div>
       <div className="factory-login-intro"><h1 id="factory-auth-title">{config.title}</h1><p>{config.description}</p></div>
 
-      <form className="factory-login-form factory-auth-form" onSubmit={submit}>
-        {mode === 'register' && <>
-          <label className="factory-field-label" htmlFor="factory-register-name">Nama Lengkap</label>
-          <div className="factory-input-wrap"><span><AuthIcon name="user" size={15}/></span><input id="factory-register-name" value={name} onChange={event => setName(event.target.value)} placeholder="Nama lengkap" autoComplete="name" required/></div>
-          <label className="factory-field-label factory-auth-field-gap" htmlFor="factory-register-business">Nama Usaha</label>
-          <div className="factory-input-wrap"><span><AuthIcon name="store" size={15}/></span><input id="factory-register-business" value={business} onChange={event => setBusiness(event.target.value)} placeholder="Nama pabrik atau perusahaan" autoComplete="organization" required/></div>
-        </>}
-
-        {mode !== 'reset' && <>
-          <label className={`factory-field-label ${mode === 'register' ? 'factory-auth-field-gap' : ''}`} htmlFor={`factory-auth-identifier-${mode}`}>Email atau Nomor HP</label>
-          <div className="factory-input-wrap"><span><AuthIcon name="mail" size={15}/></span><input id={`factory-auth-identifier-${mode}`} type="text" value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="nama@perusahaan.co.id" autoComplete={mode === 'register' ? 'email' : 'username'} required/></div>
-        </>}
-
-        {mode === 'register' && <>
-          <label className="factory-field-label factory-auth-field-gap" htmlFor="factory-register-password">Kata Sandi</label>
-          <div className="factory-input-wrap"><span><AuthIcon name="lock" size={15}/></span><input id="factory-register-password" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="Kata sandi (min. 8 karakter)" autoComplete="new-password" minLength={8} required/><button type="button" className="factory-password-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}><AuthIcon name="eye" size={15}/></button></div>
-          <label className="factory-auth-terms"><input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)} required/> Saya setuju dengan syarat & ketentuan</label>
-        </>}
-
-        {mode === 'forgot' && <button className="factory-login-submit factory-auth-submit" type="submit">Kirim Kode Verifikasi <AuthIcon name="next" size={15}/></button>}
-
-        {mode === 'reset' && <>
-          <label className="factory-field-label" htmlFor="factory-reset-code">Kode Verifikasi (6 Digit)</label>
-          <div className="factory-input-wrap"><span><AuthIcon name="mail" size={15}/></span><input id="factory-reset-code" value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="Kode verifikasi" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required/></div>
-          <label className="factory-field-label factory-auth-field-gap" htmlFor="factory-reset-password">Kata Sandi Baru</label>
-          <div className="factory-input-wrap"><span><AuthIcon name="lock" size={15}/></span><input id="factory-reset-password" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="Kata sandi baru (min. 8 karakter)" autoComplete="new-password" minLength={8} required/><button type="button" className="factory-password-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}><AuthIcon name="eye" size={15}/></button></div>
-          <label className="factory-field-label factory-auth-field-gap" htmlFor="factory-reset-confirm">Konfirmasi Kata Sandi Baru</label>
-          <div className="factory-input-wrap"><span><AuthIcon name="lock" size={15}/></span><input id="factory-reset-confirm" type={showPassword ? 'text' : 'password'} value={confirm} onChange={event => setConfirm(event.target.value)} placeholder="Ulangi kata sandi baru" autoComplete="new-password" minLength={8} required/><button type="button" className="factory-password-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}><AuthIcon name="eye" size={15}/></button></div>
-        </>}
-
-        {mode !== 'forgot' && <button className="factory-login-submit factory-auth-submit" type="submit">{mode === 'register' ? 'Buat Akun' : 'Simpan Kata Sandi'} <AuthIcon name="next" size={15}/></button>}
-      </form>
-
-      {mode === 'register' && <div className="factory-social-options factory-auth-social"><button type="button" onClick={() => setMessage('Pendaftaran Google belum tersedia untuk akun demo ini.')}><span className="google-mark">G</span> Google</button><button type="button" onClick={() => setMessage('Pendaftaran Apple belum tersedia untuk akun demo ini.')}><AuthIcon name="apple" size={13}/> Apple</button></div>}
-      {message && <p className="factory-login-message" role="status">{message}</p>}
-      <p className={`factory-auth-footnote mode-${mode}`}>{mode === 'register' ? <>Sudah punya akun? <button type="button" onClick={() => onNavigate('/login/factory')}>Masuk</button></> : mode === 'forgot' ? <><button type="button" onClick={() => onNavigate('/login/factory')}>Kembali ke Masuk</button><button type="button" onClick={() => onNavigate('/reset-password/factory')}>Sudah punya kode?</button></> : <><button type="button" onClick={() => onNavigate('/login/factory')}>Kembali ke Masuk</button><button type="button" onClick={() => onNavigate('/forgot-password/factory')}>Kirim ulang kode</button></>}</p>
+      {mode === 'register' ? <form className="factory-login-form factory-auth-form" onSubmit={register}>
+        <label className="factory-field-label" htmlFor="factory-register-name">Nama Lengkap</label>
+        <div className="factory-input-wrap"><span><AuthIcon name="user" size={15}/></span><input id="factory-register-name" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" required minLength={2}/></div>
+        <label className="factory-field-label factory-auth-field-gap" htmlFor="factory-register-business">Nama Usaha</label>
+        <div className="factory-input-wrap"><span><AuthIcon name="store" size={15}/></span><input id="factory-register-business" value={business} onChange={(event) => setBusiness(event.target.value)} autoComplete="organization" required minLength={2}/></div>
+        <label className="factory-field-label factory-auth-field-gap" htmlFor="factory-register-email">Email</label>
+        <div className="factory-input-wrap"><span><AuthIcon name="mail" size={15}/></span><input id="factory-register-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required/></div>
+        <label className="factory-field-label factory-auth-field-gap" htmlFor="factory-register-password">Kata Sandi</label>
+        <div className="factory-input-wrap"><span><AuthIcon name="lock" size={15}/></span><input id="factory-register-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={8} required/></div>
+        <label className="factory-field-label factory-auth-field-gap" htmlFor="factory-register-confirm">Konfirmasi Kata Sandi</label>
+        <div className="factory-input-wrap"><span><AuthIcon name="lock" size={15}/></span><input id="factory-register-confirm" type="password" value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" minLength={8} required/></div>
+        <label className="factory-auth-terms"><input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)}/> Saya setuju dengan syarat penggunaan</label>
+        <button className="factory-login-submit factory-auth-submit" type="submit" disabled={busy}>{busy ? 'Membuat akun…' : 'Buat Akun Pabrik'} <AuthIcon name="next" size={15}/></button>
+      </form> : <div className="factory-auth-managed-note" role="status"><AuthIcon name="lock" size={18}/><p>Pemulihan mandiri kata sandi akun pabrik belum tersedia.</p></div>}
+      {error && <p className="factory-login-message" role="alert">{error}</p>}
+      <p className={`factory-auth-footnote mode-${mode}`}><button type="button" onClick={() => onNavigate('/login/factory')}>Kembali ke Masuk</button></p>
     </section>
   </main>;
 }
