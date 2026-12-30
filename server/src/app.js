@@ -136,3 +136,4 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, ai = createAi() } = 
   app.use(errorHandler);
   return app;
 }
+export default createApp();
