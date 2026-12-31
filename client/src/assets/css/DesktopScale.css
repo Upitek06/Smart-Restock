@@ -1,6 +1,18 @@
 /* The supplied dashboard mockups use very small measurements; enlarge their
    desktop presentation while leaving the mobile layouts untouched. */
 @media (min-width: 900px) {
+  :root {
+    --desktop-zoom: 1.35;
+  }
+
+  @supports (zoom: calc(100vw / 1066.67px)) {
+    :root {
+      /* Scale proportionally with the viewport so the layout fills wide screens
+         without stretching cards/columns out of shape (1440px -> zoom 1.35). */
+      --desktop-zoom: max(1.35, calc(100vw / 1066.67px));
+    }
+  }
+
   html:has(.factory-app),
   body:has(.factory-app),
   #root:has(.factory-app) {
@@ -13,19 +25,18 @@
   .schedule-app {
     box-sizing: border-box;
     width: 100%;
-    max-width: 1066.67px; /* 1440px after zoom: 1.35 so cards don't stretch on wide screens */
     margin-inline: auto;
-    zoom: 1.35;
+    zoom: var(--desktop-zoom);
   }
 
   .factory-app,
   .qr-app,
   .schedule-app {
-    min-height: 74.074vh; /* keep 100vh visually after zoom: 1.35 */
+    min-height: calc(100vh / var(--desktop-zoom));
   }
 
   .map-app {
-    height: 74.074vh;
+    height: calc(100vh / var(--desktop-zoom));
     min-height: 414px;
   }
 
