@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import registerIllustration from '../assets/images/Daftar-Akun-Baru.jpeg';
 import '../assets/css/FactoryAuthPage.css';
 
 function AuthIcon({ name, size = 16 }) {
@@ -12,6 +13,7 @@ function AuthIcon({ name, size = 16 }) {
     lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></>,
     eye: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></>,
     check: <path d="m5 12 4 4L19 6"/>,
+    sprout: <><path d="M12 21v-8"/><path d="M12 13c0-4.4 3.1-7.5 7.5-7.5 0 4.4-3.1 7.5-7.5 7.5Z"/><path d="M12 16c0-3.5-2.5-6-6-6 0 3.5 2.5 6 6 6Z"/></>,
     apple: <path fill="currentColor" stroke="none" d="M16.7 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.7 1.1 8.9.7 1.1 1.5 2.2 2.6 2.1 1-.1 1.4-.7 2.7-.7s1.7.7 2.8.7c1.2 0 1.9-1 2.5-2.1.8-1.2 1.1-2.4 1.1-2.5 0 0-2.3-.9-2.3-3.7ZM14.5 6.5c.6-.7 1-1.6.9-2.5-.8 0-1.8.5-2.4 1.2-.5.6-1 1.5-.9 2.4.9.1 1.8-.4 2.4-1.1Z"/>,
   };
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{shapes[name]}</svg>;
@@ -74,6 +76,58 @@ export default function FactoryAuthPage({ mode, onNavigate }) {
       return;
     }
     setMessage('Kata sandi berhasil diperbarui. Silakan masuk kembali.');
+  }
+
+  if (mode === 'register') {
+    return <main className="factory-login-page factory-auth-page factory-register-page">
+      <div className="factory-login-shell">
+        <header className="factory-login-brandbar">
+          <div className="factory-login-brand"><span><AuthIcon name="brand" size={15}/></span><b>JalurStok</b></div>
+        </header>
+
+        <section className="factory-login-card factory-login-split factory-register-split" aria-labelledby="factory-auth-title">
+          <div className="factory-login-main">
+            <div className="factory-login-main-top">
+              <button type="button" className="factory-role-back" onClick={() => onNavigate('/login')}><AuthIcon name="back" size={12}/> Peran</button>
+            </div>
+
+            <div className="factory-login-intro">
+              <h1 id="factory-auth-title">Buat Akun Baru</h1>
+              <p>Lengkapi data singkat di bawah ini untuk mulai.</p>
+            </div>
+
+            <form className="factory-login-form factory-auth-form factory-register-form" onSubmit={submit}>
+              <div className="factory-register-row">
+                <div className="factory-input-wrap"><input aria-label="Nama Lengkap" value={name} onChange={event => setName(event.target.value)} placeholder="Nama Lengkap" autoComplete="name" required/></div>
+                <div className="factory-input-wrap"><input aria-label="Nama Usaha" value={business} onChange={event => setBusiness(event.target.value)} placeholder="Nama Usaha" autoComplete="organization" required/></div>
+              </div>
+              <div className="factory-input-wrap factory-register-gap"><input aria-label="Email atau Nomor HP" type="text" value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="Email atau Nomor HP" autoComplete="email" required/></div>
+              <div className="factory-input-wrap factory-register-gap">
+                <input aria-label="Kata Sandi" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="Kata Sandi (min. 8 karakter)" autoComplete="new-password" minLength={8} required/>
+                <button type="button" className="factory-password-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}><AuthIcon name="eye" size={15}/></button>
+              </div>
+              <button className="factory-login-submit factory-auth-submit factory-register-submit" type="submit">Buat Akun <AuthIcon name="next" size={15}/></button>
+            </form>
+
+            <div className="factory-social-options factory-auth-social">
+              <button type="button" onClick={() => setMessage('Pendaftaran Google belum tersedia untuk akun demo ini.')}><span className="google-mark">G</span> Google</button>
+              <button type="button" onClick={() => setMessage('Pendaftaran Apple belum tersedia untuk akun demo ini.')}><AuthIcon name="apple" size={13}/> Apple</button>
+            </div>
+            {message && <p className="factory-login-message" role="status">{message}</p>}
+            <p className="factory-auth-footnote mode-register factory-login-register">Sudah punya akun? <button type="button" onClick={() => onNavigate('/login/factory')}>Masuk</button></p>
+          </div>
+
+          <aside className="factory-login-side factory-register-side">
+            <div className="factory-login-side-copy">
+              <span className="factory-login-badge factory-register-badge"><AuthIcon name="sprout" size={12}/> Langkah Pertama</span>
+              <h2>Mulai alur kerja yang<br/>lebih terhubung.</h2>
+              <p>Siapkan akun dalam satu menit untuk mencatat batch, memantau stok, dan mengatur pengiriman.</p>
+            </div>
+            <div className="factory-login-illustration"><img className="factory-warehouse-art" src={registerIllustration} alt="Ilustrasi alur distribusi JalurStok"/></div>
+          </aside>
+        </section>
+      </div>
+    </main>;
   }
 
   return <main className="factory-login-page factory-auth-page">
