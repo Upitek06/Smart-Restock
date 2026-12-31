@@ -1,14 +1,27 @@
 /* The supplied dashboard mockups use very small measurements; enlarge their
    desktop presentation while leaving the mobile layouts untouched. */
 @media (min-width: 900px) {
+  html:has(.factory-app),
+  body:has(.factory-app),
+  #root:has(.factory-app) {
+    background: #f5f5f7;
+  }
+
   .factory-app,
   .map-app,
   .qr-app,
   .schedule-app {
     box-sizing: border-box;
     width: 100%;
+    max-width: 1066.67px; /* 1440px after zoom: 1.35 so cards don't stretch on wide screens */
     margin-inline: auto;
     zoom: 1.35;
+  }
+
+  .factory-app,
+  .qr-app,
+  .schedule-app {
+    min-height: 74.074vh; /* keep 100vh visually after zoom: 1.35 */
   }
 
   .map-app {
