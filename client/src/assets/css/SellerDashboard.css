@@ -605,19 +605,23 @@
   height: calc(10 * var(--px));
 }
 
-.sd-product-icon.tone-green {
+.seller-dash .sd-product-icon.tone-green {
+  background: transparent;
   color: #288b5a;
 }
 
-.sd-product-icon.tone-orange {
+.seller-dash .sd-product-icon.tone-orange {
+  background: transparent;
   color: #de7b42;
 }
 
-.sd-product-icon.tone-slate {
+.seller-dash .sd-product-icon.tone-slate {
+  background: transparent;
   color: #59635d;
 }
 
-.sd-product.is-active .sd-product-icon {
+.seller-dash .sd-product.is-active .sd-product-icon {
+  background: transparent;
   color: #f7f9f8;
 }
 
