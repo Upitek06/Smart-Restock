@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import registerIllustration from '../assets/images/Daftar-Akun-Baru.jpeg';
 import forgotIllustration from '../assets/images/Lupa-Password2.jpeg';
+import resetIllustration from '../assets/images/Ganti-Sandi-Baru.jpeg';
 import '../assets/css/FactoryAuthPage.css';
 
 function AuthIcon({ name, size = 16 }) {
@@ -17,6 +18,7 @@ function AuthIcon({ name, size = 16 }) {
     sprout: <><path d="M12 21v-8"/><path d="M12 13c0-4.4 3.1-7.5 7.5-7.5 0 4.4-3.1 7.5-7.5 7.5Z"/><path d="M12 16c0-3.5-2.5-6-6-6 0 3.5 2.5 6 6 6Z"/></>,
     clock: <><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></>,
     send: <><path d="M21 3 14 21l-3.5-7.5L3 10z"/><path d="M21 3 10.5 13.5"/></>,
+    shield: <><path d="M12 3 5 6v5c0 4.5 2.8 7.8 7 10 4.2-2.2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></>,
     apple: <path fill="currentColor" stroke="none" d="M16.7 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.7 1.1 8.9.7 1.1 1.5 2.2 2.6 2.1 1-.1 1.4-.7 2.7-.7s1.7.7 2.8.7c1.2 0 1.9-1 2.5-2.1.8-1.2 1.1-2.4 1.1-2.5 0 0-2.3-.9-2.3-3.7ZM14.5 6.5c.6-.7 1-1.6.9-2.5-.8 0-1.8.5-2.4 1.2-.5.6-1 1.5-.9 2.4.9.1 1.8-.4 2.4-1.1Z"/>,
   };
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{shapes[name]}</svg>;
@@ -173,6 +175,60 @@ export default function FactoryAuthPage({ mode, onNavigate }) {
               <p>Hal seperti ini sering terjadi. Kami kirimkan kode 6 digit agar Anda bisa langsung masuk lagi.</p>
             </div>
             <div className="factory-login-illustration"><img className="factory-warehouse-art" src={forgotIllustration} alt="Ilustrasi pemulihan akun"/></div>
+          </aside>
+        </section>
+      </div>
+    </main>;
+  }
+
+  if (mode === 'reset') {
+    return <main className="factory-login-page factory-auth-page factory-reset-page">
+      <div className="factory-login-shell">
+        <header className="factory-login-brandbar">
+          <div className="factory-login-brand"><span><AuthIcon name="brand" size={15}/></span><b>JalurStok</b></div>
+        </header>
+
+        <section className="factory-login-card factory-login-split factory-reset-split" aria-labelledby="factory-auth-title">
+          <div className="factory-login-main">
+            <div className="factory-login-main-top">
+              <button type="button" className="factory-role-back" onClick={() => onNavigate('/login/factory')}><AuthIcon name="back" size={12}/> Masuk</button>
+            </div>
+
+            <div className="factory-reset-middle">
+              <div className="factory-login-intro">
+                <h1 id="factory-auth-title">Kata Sandi Baru</h1>
+                <p>Masukkan kode verifikasi 6 digit dan buat kata sandi baru.</p>
+              </div>
+
+              <form className="factory-login-form factory-auth-form factory-reset-form" onSubmit={submit}>
+                <div className="factory-input-wrap"><input aria-label="Kode Verifikasi" value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="Kode Verifikasi (6 Digit)" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required/></div>
+                <div className="factory-input-wrap">
+                  <input aria-label="Kata Sandi Baru" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="Kata Sandi Baru (min. 8 karakter)" autoComplete="new-password" minLength={8} required/>
+                  <button type="button" className="factory-password-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}><AuthIcon name="eye" size={15}/></button>
+                </div>
+                <div className="factory-input-wrap">
+                  <input aria-label="Konfirmasi Kata Sandi Baru" type={showPassword ? 'text' : 'password'} value={confirm} onChange={event => setConfirm(event.target.value)} placeholder="Konfirmasi Kata Sandi Baru" autoComplete="new-password" minLength={8} required/>
+                  <button type="button" className="factory-password-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}><AuthIcon name="eye" size={15}/></button>
+                </div>
+                <button className="factory-login-submit factory-auth-submit factory-reset-submit" type="submit">Simpan Kata Sandi Baru <AuthIcon name="check" size={15}/></button>
+              </form>
+
+              {message && <p className="factory-login-message" role="status">{message}</p>}
+            </div>
+
+            <div className="factory-reset-footer">
+              <button type="button" onClick={() => onNavigate('/login/factory')}>Kembali ke Masuk</button>
+              <button type="button" onClick={() => onNavigate('/forgot-password/factory')}>Kirim ulang kode</button>
+            </div>
+          </div>
+
+          <aside className="factory-login-side factory-reset-side">
+            <div className="factory-login-side-copy">
+              <span className="factory-login-badge factory-reset-badge"><AuthIcon name="shield" size={12}/> Keamanan Baru</span>
+              <h2>Kunci baru, akses tetap aman.</h2>
+              <p>Buat kombinasi kata sandi baru yang mudah Anda ingat namun tetap kuat menjaga akun Anda.</p>
+            </div>
+            <div className="factory-login-illustration"><img className="factory-warehouse-art" src={resetIllustration} alt="Ilustrasi keamanan akun"/></div>
           </aside>
         </section>
       </div>
