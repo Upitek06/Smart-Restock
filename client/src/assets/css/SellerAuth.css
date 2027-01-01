@@ -39,3 +39,73 @@
 @media(max-width:520px){.seller-auth-page{padding:0;background:#f0f6f2}.seller-auth-screen{width:100%;min-height:100dvh;padding:20px 22px 24px;border:0;border-radius:0;box-shadow:none}.seller-auth-illustration{margin-top:8px}.seller-auth-illustration-forgot{margin-top:22px}}
 @media(max-height:700px){.seller-auth-screen{min-height:100dvh;padding-top:14px;padding-bottom:16px}.seller-auth-illustration{height:112px;margin-top:3px}.seller-auth-illustration-register{height:106px;margin-top:3px}.seller-auth-illustration-forgot{height:116px;margin-top:10px;margin-bottom:-5px}.seller-auth-form{margin-top:15px;gap:8px}.seller-auth-field{height:46px}.seller-auth-submit{height:44px}.seller-auth-google,.seller-auth-whatsapp{height:40px}.seller-auth-footer{padding-top:18px}}
 @media(prefers-reduced-motion:reduce){.seller-auth-field,.seller-auth-submit,.seller-auth-google,.seller-auth-whatsapp{transition:none}}
+
+/* Split login page for seller */
+.seller-login-page{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fff;color:#1f2a23;font-family:'DM Sans',system-ui,sans-serif}
+.seller-login-left{position:relative;min-width:0;display:flex;flex-direction:column;padding:clamp(22px,3.4vw,44px) clamp(20px,3.8vw,56px) clamp(24px,3.4vw,42px);background:radial-gradient(ellipse 78% 62% at 0% 0%,#e3f4ea 0,transparent 60%),radial-gradient(ellipse 85% 62% at 100% 100%,#fbeee1 0,transparent 62%),#f3f7f2;overflow:hidden}
+.seller-login-brand{display:flex;align-items:center;gap:clamp(8px,.95vw,14px);position:relative;z-index:1}
+.seller-login-logo{width:clamp(30px,3.2vw,46px);height:clamp(30px,3.2vw,46px);display:grid;place-items:center;flex:none;border-radius:clamp(9px,1vw,14px);background:#1b2220;color:#fff;box-shadow:0 4px 12px #1b22201f}
+.seller-login-logo svg{width:56%;height:56%}
+.seller-login-brand b{display:block;font-family:'Manrope','DM Sans',sans-serif;font-size:clamp(11px,1.25vw,18px);font-weight:800;letter-spacing:-.2px;color:#1c2620;line-height:1.15}
+.seller-login-brand small{display:block;margin-top:2px;color:#6b7770;font-size:clamp(8px,.85vw,12px);font-weight:500}
+.seller-login-hero{margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(16px,3vh,30px) 0}
+.seller-login-hero .seller-auth-illustration{width:clamp(150px,20vw,270px);height:auto;aspect-ratio:220/150;margin:0 auto;flex:none;color:#5d6b62}
+.seller-login-hero h1{margin:clamp(14px,2vw,26px) auto 0;max-width:min(100%,520px);font-family:'Manrope','DM Sans',sans-serif;font-size:clamp(20px,2.2vw,34px);font-weight:800;line-height:1.28;letter-spacing:-.7px;color:#161f19}
+.seller-login-hero p{margin:clamp(8px,1vw,14px) auto 0;max-width:min(88%,430px);color:#59665e;font-size:clamp(10px,1.02vw,15px);line-height:1.6}
+.seller-login-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,.95vw,14px)}
+.seller-login-feature{min-width:0;padding:clamp(10px,1.15vw,17px);border:1px solid #e4eae5;border-radius:clamp(10px,1vw,15px);background:#ffffffb8;backdrop-filter:blur(4px);text-align:left}
+.seller-login-feature-icon{display:grid;place-items:center;width:clamp(16px,1.5vw,22px);height:clamp(16px,1.5vw,22px);margin-bottom:clamp(6px,.7vw,10px)}
+.seller-login-feature-icon svg{width:100%;height:100%}
+.seller-login-feature:nth-child(1) .seller-login-feature-icon{color:#1f8d5c}
+.seller-login-feature:nth-child(2) .seller-login-feature-icon{color:#232b26}
+.seller-login-feature:nth-child(3) .seller-login-feature-icon{color:#e17b36}
+.seller-login-feature b{display:block;color:#202a24;font-size:clamp(9px,.92vw,14px);font-weight:750;line-height:1.25}
+.seller-login-feature p{margin:clamp(2px,.3vw,4px) 0 0;color:#69756e;font-size:clamp(8px,.8vw,12px);line-height:1.4}
+.seller-login-right{position:relative;min-width:0;display:flex;flex-direction:column;padding:clamp(20px,2.8vw,36px) clamp(22px,4vw,60px) clamp(22px,3vw,40px);background:#fff}
+.seller-login-mobile-head{display:none}
+.seller-login-topnote{align-self:flex-end;color:#4b5650;font-size:clamp(9px,.9vw,13px);font-weight:550}
+.seller-login-panel{width:min(100%,clamp(280px,34vw,540px));margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column}
+.seller-login-main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(18px,4vh,42px) 0}
+.seller-login-heading h1{margin:0;font-family:'Manrope','DM Sans',sans-serif;font-size:clamp(22px,2.35vw,36px);font-weight:800;line-height:1.15;letter-spacing:-.6px;color:#151b17}
+.seller-login-heading p{margin:clamp(5px,.6vw,9px) 0 0;color:#68736c;font-size:clamp(10px,1vw,15px);line-height:1.45}
+.seller-login-form{display:grid;gap:clamp(9px,1vw,14px);margin-top:clamp(18px,2.3vw,32px)}
+.seller-login-field{height:clamp(38px,4vw,58px);min-width:0;padding:0 clamp(13px,1.4vw,20px);display:flex;align-items:center;gap:clamp(8px,.9vw,13px);border:1px solid #e3e6e3;border-radius:999px;background:#f1f2f0;color:#6c7770;transition:border-color .15s,background .15s,box-shadow .15s}
+.seller-login-field:focus-within{border-color:#9abba4;background:#fff;box-shadow:0 0 0 3px #e6f1e8}
+.seller-login-field-icon{flex:none;display:grid;place-items:center}
+.seller-login-field-icon svg{width:clamp(14px,1.3vw,19px);height:clamp(14px,1.3vw,19px)}
+.seller-login-field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#222c26;font-size:clamp(11px,1.08vw,16px)}
+.seller-login-field input::placeholder{color:#8a938d;opacity:1}
+.seller-login-eye{width:clamp(24px,2.1vw,32px);height:clamp(24px,2.1vw,32px);flex:none;padding:0;display:grid;place-items:center;border:0;background:transparent;color:#6f7972}
+.seller-login-eye svg{width:clamp(14px,1.3vw,19px);height:clamp(14px,1.3vw,19px)}
+.seller-login-options{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:clamp(16px,1.4vw,22px)}
+.seller-login-link{padding:0;border:0;background:transparent;color:#4f5c54;font-size:clamp(9px,.9vw,13px);font-weight:550;text-decoration:underline;text-underline-offset:2px}
+.seller-login-link.seller-login-forgot{margin-left:auto}
+.seller-login-submit{width:100%;height:clamp(38px,4vw,58px);margin-top:clamp(2px,.3vw,4px);border:0;border-radius:999px;background:#1d2322;color:#fff;font-size:clamp(11px,1.08vw,16px);font-weight:700;box-shadow:0 4px 12px #15201c18;transition:background .15s,transform .15s}
+.seller-login-submit:hover{background:#2e3734}
+.seller-login-submit:active,.seller-login-social button:active{transform:translateY(1px)}
+.seller-login-message{margin:clamp(9px,.9vw,12px) 0 0;padding:clamp(8px,.8vw,11px) clamp(10px,1vw,14px);border:1px solid #d5e9db;border-radius:12px;background:#edf7f0;color:#286345;font-size:clamp(9px,.92vw,13px);line-height:1.45;text-align:center}
+.seller-login-divider{display:flex;align-items:center;gap:12px;margin:clamp(13px,1.5vw,22px) 0 clamp(10px,1.2vw,18px);color:#737d76;font-size:clamp(9px,.9vw,13px)}
+.seller-login-divider:before,.seller-login-divider:after{content:'';height:1px;flex:1;background:#e2e7e3}
+.seller-login-social{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1vw,14px)}
+.seller-login-social button{height:clamp(36px,3.7vw,52px);display:flex;align-items:center;justify-content:center;gap:clamp(6px,.7vw,9px);border-radius:999px;font-size:clamp(10px,1vw,14px);font-weight:650}
+.seller-login-social svg{width:clamp(14px,1.3vw,19px);height:clamp(14px,1.3vw,19px);flex:none}
+.seller-login-google{border:1px solid #e2e6e2;background:#f3f4f2;color:#2b352f}
+.seller-login-whatsapp{border:1px solid #c8e3d4;background:#e5f4ec;color:#17623f}
+.seller-login-footer{flex:none;padding-top:clamp(22px,4vh,48px);text-align:center;color:#77817a;font-size:clamp(9px,.92vw,13px)}
+.seller-login-footer button{padding:0;margin-left:2px;border:0;background:transparent;color:#1e2822;font-size:inherit;font-weight:750}
+.seller-login-page button:focus-visible{outline:3px solid #8bb59b;outline-offset:2px}
+
+@media (max-width:720px){
+  .seller-login-page{display:block;background:#fff}
+  .seller-login-left{display:none}
+  .seller-login-right{min-height:100vh;min-height:100dvh;padding:20px 18px 24px}
+  .seller-login-mobile-head{display:flex;margin-bottom:18px}
+  .seller-login-topnote{display:none}
+  .seller-login-panel{width:min(100%,440px)}
+  .seller-login-main{padding:16px 0 24px}
+  .seller-login-footer{padding-top:28px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .seller-login-field,.seller-login-submit,.seller-login-social button{transition:none}
+}

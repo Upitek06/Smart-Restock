@@ -28,9 +28,21 @@ function FieldIcon({ name }) {
     lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></>,
     mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></>,
     eye: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></>,
+    eyeOff: <><path d="m4 4 16 16"/><path d="M10.6 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.1 4.1M6.2 6.5C3.5 8.3 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.5 4.6-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></>,
+    clock: <><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></>,
+    qr: <><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zm4 0h2v2h-2zm-4 4h2v2h-2zm4 0h2v2h-2z"/></>,
+    bolt: <path d="m13 2-8 12h6l-1 8 8-12h-6z"/>,
     back: <><path d="M19 12H5m7 7-7-7 7-7"/></>,
   };
   return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
+}
+
+function GoogleMark() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5a4.7 4.7 0 0 1-2 3.1v2.6h3.3c1.9-1.8 3-4.4 3-7.6Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.8-2.4l-3.3-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.8v2.7A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.2 13.7a6 6 0 0 1 0-3.4V7.6H2.8a10 10 0 0 0 0 8.8z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 2.8 7.6l3.4 2.7C7 7.8 9.3 6 12 6Z"/></svg>;
+}
+
+function WhatsAppMark() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#25d366"/><path fill="#fff" d="M12 6.5a5.5 5.5 0 0 0-4.7 8.3L6.5 17.5l2.8-.8A5.5 5.5 0 1 0 12 6.5Zm0 9.8a4.3 4.3 0 0 1-2.3-.7l-.2-.1-1.4.4.4-1.3-.1-.2a4.3 4.3 0 1 1 3.6 1.9Zm2.4-2.9c-.1-.1-.8-.4-1-.4s-.3-.1-.4.1l-.5.7c-.1.1-.2.2-.4.1a4 4 0 0 1-1.2-.7 4.5 4.5 0 0 1-.8-1.1c-.1-.2 0-.3.1-.4l.3-.4v-.3l-.4-1c-.1-.3-.2-.3-.4-.3h-.4c-.1 0-.3.1-.4.2-.2.2-.6.6-.6 1.4 0 .8.6 1.6.7 1.7.1.2 1.1 1.7 2.7 2.4 1.5.6 1.7.5 2 .5.3 0 1-.4 1.1-.8.1-.4.1-.7.1-.8z"/></svg>;
 }
 
 export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin }) {
@@ -68,6 +80,89 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin }) 
       <input type={passwordField && showPassword ? 'text' : type} placeholder={placeholder} value={value} onChange={event => onChange(event.target.value)} autoComplete={autoComplete} required minLength={passwordField ? 6 : undefined}/>
       {passwordField && <button type="button" className="seller-auth-eye" aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}><FieldIcon name="eye"/></button>}
     </label>;
+  }
+
+  if (mode === 'login') {
+    return <main className="seller-login-page">
+      <section className="seller-login-left">
+        <header className="seller-login-brand">
+          <span className="seller-login-logo"><FieldIcon name="store"/></span>
+          <div><b>Warung Segar</b><small>Kasir &amp; Stok FEFO</small></div>
+        </header>
+
+        <div className="seller-login-hero">
+          <SellerAuthIllustration mode="login"/>
+          <h1>Stok warung selalu segar,<br/>jualan makin tenang.</h1>
+          <p>Catat penjualan harian, pantau urutan kedaluwarsa FEFO, dan terima barang lewat QR dalam satu layar.</p>
+        </div>
+
+        <div className="seller-login-features">
+          <div className="seller-login-feature">
+            <span className="seller-login-feature-icon"><FieldIcon name="clock"/></span>
+            <b>Urutan FEFO</b>
+            <p>Stok terdekat dijual duluan</p>
+          </div>
+          <div className="seller-login-feature">
+            <span className="seller-login-feature-icon"><FieldIcon name="qr"/></span>
+            <b>Scan QR Krat</b>
+            <p>Atau unggah dari galeri</p>
+          </div>
+          <div className="seller-login-feature">
+            <span className="seller-login-feature-icon"><FieldIcon name="bolt"/></span>
+            <b>Kasir 1 Klik</b>
+            <p>Cepat di HP maupun web</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="seller-login-right">
+        <div className="seller-login-brand seller-login-mobile-head">
+          <span className="seller-login-logo"><FieldIcon name="store"/></span>
+          <div><b>Warung Segar</b><small>Kasir &amp; Stok FEFO</small></div>
+        </div>
+        <span className="seller-login-topnote">Versi Web · Warung Bu Sari</span>
+
+        <div className="seller-login-panel">
+          <div className="seller-login-main">
+            <div className="seller-login-heading">
+              <h1>Login</h1>
+              <p>Halo! Masuk untuk mulai mengelola kasir &amp; stok warung.</p>
+            </div>
+
+            <form className="seller-login-form" onSubmit={submit}>
+              <label className="seller-login-field">
+                <span className="seller-login-field-icon"><FieldIcon name={otpLogin ? 'phone' : 'mail'}/></span>
+                <span className="seller-auth-sr-only">{otpLogin ? 'Nomor WhatsApp' : 'Email atau Nomor HP'}</span>
+                <input type={otpLogin ? 'tel' : 'text'} placeholder={otpLogin ? 'Nomor WhatsApp' : 'Email atau Nomor HP'} value={contact} onChange={event => setContact(event.target.value)} autoComplete={otpLogin ? 'tel' : 'username'} required/>
+              </label>
+              {!otpLogin && <label className="seller-login-field">
+                <span className="seller-login-field-icon"><FieldIcon name="lock"/></span>
+                <span className="seller-auth-sr-only">Kata sandi</span>
+                <input type={showPassword ? 'text' : 'password'} placeholder="Kata sandi" value={password} onChange={event => setPassword(event.target.value)} autoComplete="current-password" required minLength={6}/>
+                <button type="button" className="seller-login-eye" aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}><FieldIcon name={showPassword ? 'eye' : 'eyeOff'}/></button>
+              </label>}
+              <div className="seller-login-options">
+                {otpLogin ? <button type="button" className="seller-login-link" onClick={() => setOtpLogin(false)}>Masuk dengan kata sandi</button> : <span/>}
+                <button type="button" className="seller-login-link seller-login-forgot" onClick={() => onNavigate('/seller/forgot-password')}>Lupa kata sandi?</button>
+              </div>
+              <button type="submit" className="seller-login-submit">{otpLogin ? 'Kirim Kode OTP' : 'Masuk'}</button>
+            </form>
+
+            {message && <p className="seller-login-message" role="status">{message}</p>}
+
+            <div className="seller-login-divider"><span>atau</span></div>
+            <div className="seller-login-social">
+              <button type="button" className="seller-login-google" onClick={() => setMessage('Login Google belum tersedia untuk akun penjual demo.')}><GoogleMark/> Google</button>
+              <button type="button" className="seller-login-whatsapp" onClick={() => { setOtpLogin(true); setMessage('Masukkan nomor WhatsApp untuk menerima kode masuk.'); }}><WhatsAppMark/> WhatsApp OTP</button>
+            </div>
+          </div>
+
+          <footer className="seller-login-footer">
+            Belum punya akun? <button type="button" onClick={() => onNavigate('/seller/register')}>Daftar sekarang</button>
+          </footer>
+        </div>
+      </section>
+    </main>;
   }
 
   return <main className="seller-auth-page">
