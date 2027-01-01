@@ -17,9 +17,9 @@ body:has(.seller-dash) {
 }
 
 .seller-dash {
-  /* Scale the whole dashboard uniformly against the 814px design frame so
-     columns fill the screen while keeping their proportions. */
-  --px: max(0.85px, calc(100vw / 814));
+  /* Fixed scale: every component keeps a normal, consistent size at 100%
+     browser zoom, while flexible columns simply fill the remaining width. */
+  --px: 1.2px;
   box-sizing: border-box;
   width: 100%;
   min-height: 100vh;

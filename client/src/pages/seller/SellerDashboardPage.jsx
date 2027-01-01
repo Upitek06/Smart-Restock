@@ -1,28 +1,29 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import '../../assets/css/SellerDashboard.css';
 
 const iconPaths = {
-  shop: <><path d="M4 10h16l-1.5-6h-13zM5 10v10h14V10M9 20v-6h6v6"/><path d="M4 10a3 3 0 0 0 6 0 3 3 0 0 0 5 0 3 3 0 0 0 5-2"/></>,
+  shop: <><path fill="currentColor" stroke="none" d="M4.5 3.6h15v2.1h-15z"/><path fill="currentColor" stroke="none" d="M4.5 6.9h2.9v2.2H4.5zM8.6 6.9h2.9v2.2H8.6zM12.7 6.9h2.9v2.2h-2.9zM16.8 6.9h2.7v2.2h-2.7z"/><path fill="currentColor" stroke="none" d="M6.3 9.7h11.4v8.2c0 .5-.4.9-.9.9H7.2c-.5 0-.9-.4-.9-.9V9.7Z"/></>,
   register: <><rect x="5" y="4" width="14" height="5" rx="1.2"/><path d="M6 9h12v11H6zM9 13h6M9 16h3"/></>,
-  scan: <><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></>,
+  scan: <><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8.4 8v8M12 7.6v8.8M15.6 8v8"/></>,
   archive: <><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></>,
   profile: <><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></>,
   search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
-  trending: <><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></>,
-  clipboard: <><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6v2.5H9z" fill="currentColor" stroke="none"/><path d="m8.5 13 2.3 2.3 4.7-4.8"/></>,
+  trending: <><path d="m3.5 17 5.8-5.8 4 4L20 8.5"/><path d="M14.8 8.5H20V13.7"/></>,
+  clipboard: <><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.6h6v2.4H9z" fill="currentColor" stroke="none"/><path d="m8.6 13.1 2.2 2.2 4.6-4.6"/></>,
   alertFill: <><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M12 7.4v5.2" stroke="#fff" strokeWidth="2"/><circle cx="12" cy="16.1" r="1" fill="#fff" stroke="none"/></>,
   clock: <><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></>,
+  clockSolid: <><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M12 7.2V12l3.2 1.9" stroke="#fff5ef" strokeWidth="2.2"/></>,
   warning: <><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></>,
-  bag: <><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8a3 3 0 1 1 6 0"/></>,
-  qr: <path fill="currentColor" fillRule="evenodd" stroke="none" d="M3 3h8v8H3V3Zm2 2v4h4V5H5ZM13 3h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5ZM14 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/>,
+  bag: <><rect x="5" y="9" width="14" height="13" rx="1.8"/><path d="M9.7 11.2V8.8a2.3 2.3 0 0 1 4.6 0v2.4"/></>,
+  qr: <path fill="currentColor" fillRule="evenodd" stroke="none" strokeLinejoin="miter" d="M3 3h8v8H3V3Zm2 2v4h4V5H5ZM13 3h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5ZM13 13h3v2h-3v-2ZM18 13h3v3h-3v-3ZM13 17h2v3h-2v-3ZM18 18h3v3h-3v-3Z"/>,
   chevronDown: <path d="m6 9 6 6 6-6"/>,
-  checkSquare: <><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></>,
+  checkSquare: <><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8.6 9h5.2"/><path d="m8.6 14 2.1 2.1 4.7-4.7"/></>,
   close: <><path d="m6 6 12 12M18 6 6 18"/></>,
   download: <><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 20h16"/></>,
-  carton: <><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M9 7.5h6M9 11h4M9 17h6"/></>,
-  bottle: <><path d="M9.5 2.5h5M10 5.5h4v2.7l2 3.3v8.8a1.6 1.6 0 0 1-1.6 1.6h-4.8A1.6 1.6 0 0 1 8 20.3v-8.8l2-3.3V5.5Z"/><path d="M8.2 13h6.6"/></>,
-  cone: <><path d="M7 4h10l-4 7v9h-2v-9L7 4Z"/><path d="M9 8h6"/></>,
-  cheese: <><path d="M3 16 14 6l7 4v6H3Z" fill="currentColor" stroke="none"/><circle className="sd-cheese-hole" cx="8.7" cy="14" r="1.05" fill="#fff" stroke="none"/><circle className="sd-cheese-hole" cx="15" cy="13.2" r=".85" fill="#fff" stroke="none"/></>,
+  carton: <><rect x="4.5" y="2.2" width="15" height="19.6" rx="3"/><path d="M5 7.8h14"/><path d="M12 10.8c-2.2 2.4-3.3 3.9-3.3 5.3a3.3 3.3 0 0 0 6.6 0c0-1.4-1.1-2.9-3.3-5.3Z"/></>,
+  bottle: <><path d="M9.7 2h4.6v2.4h1.5l2 3.2v10.1a2.9 2.9 0 0 1-2.9 2.9H8.9A2.9 2.9 0 0 1 6 17.7V7.6l2-3.2h1.7V2Z"/><path d="M9.7 7.7h4.6"/></>,
+  cone: <><path d="M12 1.8c-1.7.9-3.3 2.3-4 4-.5 1.4.3 2.7 1.6 3.4 1.5.9 3.3.9 4.8 0 1.3-.7 2.1-2 1.6-3.4-.7-1.7-2.3-3.1-4-4Z"/><path d="M8.2 9.7c2.5 1 5.1 1 7.6 0"/><path d="M12 11.2c-.8 3.6-2.3 6.8-4.3 9.7-.3.5 0 1.1.6 1.1h7.4c.6 0 .9-.6.6-1.1-2-2.9-3.5-6.1-4.3-9.7Z"/></>,
+  cheese: <path fill="currentColor" fillRule="evenodd" clipRule="evenodd" stroke="none" d="M3.8 8.2C3.8 4.7 6.7 2 10.3 2h3.4c3.6 0 6.5 2.7 6.5 6.2v7.4c0 2.1-1.7 3.8-3.8 3.8H7.6c-2.1 0-3.8-1.7-3.8-3.8V8.2Zm3.7 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm4.5-.9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm4.3 2.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM8.6 16.4a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm5.6.3a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/>,
 };
 
 function Icon({ name, size = 14, strokeWidth = 1.7 }) {
@@ -173,7 +174,6 @@ export default function SellerDashboardPage({ onNavigate, onLogout }) {
   const [damageQty, setDamageQty] = useState(1);
   const [damageReason, setDamageReason] = useState(DAMAGE_REASONS[0]);
   const [damageError, setDamageError] = useState('');
-  const dashRef = useRef(null);
   const toastTimer = useRef(null);
   const activitySequence = useRef(10);
 
@@ -214,23 +214,6 @@ export default function SellerDashboardPage({ onNavigate, onLogout }) {
   }, [dialog]);
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
-
-  useLayoutEffect(() => {
-    const element = dashRef.current;
-    if (!element) return undefined;
-    const updateScale = () => {
-      if (window.matchMedia('(max-width: 800px)').matches) {
-        element.style.removeProperty('--px');
-        return;
-      }
-      const availableWidth = document.documentElement.clientWidth;
-      const nextScale = Math.max(0.85, availableWidth / 814);
-      element.style.setProperty('--px', `${nextScale}px`);
-    };
-    updateScale();
-    window.addEventListener('resize', updateScale);
-    return () => window.removeEventListener('resize', updateScale);
-  }, []);
 
   function showToast(message) {
     setToast(message);
@@ -364,7 +347,7 @@ export default function SellerDashboardPage({ onNavigate, onLogout }) {
     { label: 'Profil & Warung', path: '/seller/profile', icon: 'profile' },
   ];
 
-  return <div className="seller-dash" ref={dashRef}>
+  return <div className="seller-dash">
     <aside className="sd-sidebar">
       <div className="sd-brand">
         <span className="sd-brand-mark"><Icon name="shop" size={14}/></span>
