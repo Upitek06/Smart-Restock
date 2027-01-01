@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import registerIllustration from '../assets/images/Daftar-Akun-Baru.jpeg';
+import forgotIllustration from '../assets/images/Lupa-Password2.jpeg';
 import '../assets/css/FactoryAuthPage.css';
 
 function AuthIcon({ name, size = 16 }) {
@@ -14,6 +15,8 @@ function AuthIcon({ name, size = 16 }) {
     eye: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></>,
     check: <path d="m5 12 4 4L19 6"/>,
     sprout: <><path d="M12 21v-8"/><path d="M12 13c0-4.4 3.1-7.5 7.5-7.5 0 4.4-3.1 7.5-7.5 7.5Z"/><path d="M12 16c0-3.5-2.5-6-6-6 0 3.5 2.5 6 6 6Z"/></>,
+    clock: <><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></>,
+    send: <><path d="M21 3 14 21l-3.5-7.5L3 10z"/><path d="M21 3 10.5 13.5"/></>,
     apple: <path fill="currentColor" stroke="none" d="M16.7 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.7 1.1 8.9.7 1.1 1.5 2.2 2.6 2.1 1-.1 1.4-.7 2.7-.7s1.7.7 2.8.7c1.2 0 1.9-1 2.5-2.1.8-1.2 1.1-2.4 1.1-2.5 0 0-2.3-.9-2.3-3.7ZM14.5 6.5c.6-.7 1-1.6.9-2.5-.8 0-1.8.5-2.4 1.2-.5.6-1 1.5-.9 2.4.9.1 1.8-.4 2.4-1.1Z"/>,
   };
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{shapes[name]}</svg>;
@@ -124,6 +127,50 @@ export default function FactoryAuthPage({ mode, onNavigate }) {
               <p>Siapkan akun dalam satu menit untuk mencatat batch, memantau stok, dan mengatur pengiriman.</p>
             </div>
             <div className="factory-login-illustration"><img className="factory-warehouse-art" src={registerIllustration} alt="Ilustrasi alur distribusi JalurStok"/></div>
+          </aside>
+        </section>
+      </div>
+    </main>;
+  }
+
+  if (mode === 'forgot') {
+    return <main className="factory-login-page factory-auth-page factory-forgot-page">
+      <div className="factory-login-shell">
+        <header className="factory-login-brandbar">
+          <div className="factory-login-brand"><span><AuthIcon name="brand" size={15}/></span><b>JalurStok</b></div>
+        </header>
+
+        <section className="factory-login-card factory-login-split factory-forgot-split" aria-labelledby="factory-auth-title">
+          <div className="factory-login-main">
+            <div className="factory-login-main-top">
+              <button type="button" className="factory-role-back" onClick={() => onNavigate('/login/factory')}><AuthIcon name="back" size={12}/> Masuk</button>
+            </div>
+
+            <div className="factory-login-intro">
+              <h1 id="factory-auth-title">Lupa Kata Sandi?</h1>
+              <p>Masukkan email atau nomor HP terdaftar untuk menerima kode verifikasi.</p>
+            </div>
+
+            <form className="factory-login-form factory-auth-form factory-forgot-form" onSubmit={submit}>
+              <label className="factory-field-label" htmlFor="factory-auth-identifier-forgot">Email atau Nomor HP</label>
+              <div className="factory-input-wrap"><input id="factory-auth-identifier-forgot" type="text" value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="nama@perusahaan.co.id" autoComplete="username" required/></div>
+              <button className="factory-login-submit factory-auth-submit factory-forgot-submit" type="submit">Kirim Kode Verifikasi <AuthIcon name="send" size={15}/></button>
+            </form>
+
+            {message && <p className="factory-login-message" role="status">{message}</p>}
+            <div className="factory-forgot-footer">
+              <button type="button" onClick={() => onNavigate('/login/factory')}>Kembali ke Masuk</button>
+              <button type="button" onClick={() => onNavigate('/reset-password/factory')}>Sudah punya kode?</button>
+            </div>
+          </div>
+
+          <aside className="factory-login-side factory-forgot-side">
+            <div className="factory-login-side-copy">
+              <span className="factory-login-badge factory-forgot-badge"><AuthIcon name="clock" size={12}/> Pemulihan Akun</span>
+              <h2>Lupa kata sandi? Tenang saja.</h2>
+              <p>Hal seperti ini sering terjadi. Kami kirimkan kode 6 digit agar Anda bisa langsung masuk lagi.</p>
+            </div>
+            <div className="factory-login-illustration"><img className="factory-warehouse-art" src={forgotIllustration} alt="Ilustrasi pemulihan akun"/></div>
           </aside>
         </section>
       </div>
