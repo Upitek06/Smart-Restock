@@ -146,18 +146,20 @@ export default function FactoryAuthPage({ mode, onNavigate }) {
               <button type="button" className="factory-role-back" onClick={() => onNavigate('/login/factory')}><AuthIcon name="back" size={12}/> Masuk</button>
             </div>
 
-            <div className="factory-login-intro">
-              <h1 id="factory-auth-title">Lupa Kata Sandi?</h1>
-              <p>Masukkan email atau nomor HP terdaftar untuk menerima kode verifikasi.</p>
+            <div className="factory-forgot-middle">
+              <div className="factory-login-intro">
+                <h1 id="factory-auth-title">Lupa Kata Sandi?</h1>
+                <p>Masukkan email atau nomor HP terdaftar untuk menerima kode verifikasi.</p>
+              </div>
+
+              <form className="factory-login-form factory-auth-form factory-forgot-form" onSubmit={submit}>
+                <label className="factory-field-label" htmlFor="factory-auth-identifier-forgot">Email atau Nomor HP</label>
+                <div className="factory-input-wrap"><input id="factory-auth-identifier-forgot" type="text" value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="nama@perusahaan.co.id" autoComplete="username" required/></div>
+                <button className="factory-login-submit factory-auth-submit factory-forgot-submit" type="submit">Kirim Kode Verifikasi <AuthIcon name="send" size={15}/></button>
+              </form>
+
+              {message && <p className="factory-login-message" role="status">{message}</p>}
             </div>
-
-            <form className="factory-login-form factory-auth-form factory-forgot-form" onSubmit={submit}>
-              <label className="factory-field-label" htmlFor="factory-auth-identifier-forgot">Email atau Nomor HP</label>
-              <div className="factory-input-wrap"><input id="factory-auth-identifier-forgot" type="text" value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="nama@perusahaan.co.id" autoComplete="username" required/></div>
-              <button className="factory-login-submit factory-auth-submit factory-forgot-submit" type="submit">Kirim Kode Verifikasi <AuthIcon name="send" size={15}/></button>
-            </form>
-
-            {message && <p className="factory-login-message" role="status">{message}</p>}
             <div className="factory-forgot-footer">
               <button type="button" onClick={() => onNavigate('/login/factory')}>Kembali ke Masuk</button>
               <button type="button" onClick={() => onNavigate('/reset-password/factory')}>Sudah punya kode?</button>
