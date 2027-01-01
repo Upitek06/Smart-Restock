@@ -15,6 +15,14 @@ const paths = {
   profile: <><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></>,
   lock: <><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></>,
   arrow: <><path d="M5 12h14M13 6l6 6-6 6"/></>,
+  search: <><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></>,
+  clock: <><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></>,
+  trend: <><path d="m4 16 5-5 3 3 6-7"/><path d="M14 7h4v4"/></>,
+  qr: <><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zm4 0h2v2h-2zm-4 4h2v2h-2zm4 0h2v2h-2z"/></>,
+  chevronDown: <path d="m6 9 6 6 6-6"/>,
+  milk: <><path d="M8 3h8v3l2 4v11H6V10l2-4V3Z"/><path d="M6 10h12M9 14h6"/></>,
+  cup: <><path d="M6 8h12l-1.6 12H7.6L6 8Z"/><path d="M5 4h14v4H5z"/><path d="M9 12h6"/></>,
+  cheese: <><path d="M3 17 15 7l6 4v6H3Z"/><path d="M15 7v5h6"/><path d="M8 15h.01M12 16h.01"/></>,
 };
 
 export function SellerIcon({ name, size = 14, ...props }) {

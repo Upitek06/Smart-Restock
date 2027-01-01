@@ -1,58 +1,668 @@
-import { useState } from 'react';
-import { SellerBottomNav, SellerHeader, SellerIcon } from '../../components/SellerUi.jsx';
-import '../../assets/css/SellerPages.css';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import '../../assets/css/SellerDashboard.css';
 
-const products = [
+const iconPaths = {
+  shop: <><path d="M4 10h16l-1.5-6h-13zM5 10v10h14V10M9 20v-6h6v6"/><path d="M4 10a3 3 0 0 0 6 0 3 3 0 0 0 5 0 3 3 0 0 0 5-2"/></>,
+  register: <><rect x="5" y="4" width="14" height="5" rx="1.2"/><path d="M6 9h12v11H6zM9 13h6M9 16h3"/></>,
+  scan: <><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></>,
+  archive: <><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></>,
+  profile: <><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></>,
+  search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
+  trending: <><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></>,
+  clipboard: <><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6v3H9zM8.5 13l2.3 2.3 4.7-4.8"/></>,
+  clock: <><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></>,
+  warning: <><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></>,
+  bag: <><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8a3 3 0 1 1 6 0"/></>,
+  qr: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM19 19h2v2h-2zM17 19v2"/></>,
+  chevronDown: <path d="m6 9 6 6 6-6"/>,
+  checkSquare: <><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></>,
+  close: <><path d="m6 6 12 12M18 6 6 18"/></>,
+  download: <><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 20h16"/></>,
+  carton: <><path d="M7 3h8l3 4v14H7V3Z"/><path d="M7 7h11M10 3v4M15 3v4M10 13h4"/></>,
+  bottle: <><path d="M10 3h4M10 6h4v3l1.5 2.5V21h-7V11.5L10 9V6Z"/><path d="M8.5 13h7"/></>,
+  cone: <><path d="M7 4h10l-4 7v9h-2v-9L7 4Z"/><path d="M9 8h6"/></>,
+  cheese: <><path d="M3 16 14 6l7 4v6H3Z"/><path d="M3 16h18M14 6v10"/><circle cx="8.5" cy="14" r=".8" fill="currentColor" stroke="none"/><circle cx="15.5" cy="13.5" r=".8" fill="currentColor" stroke="none"/></>,
+};
+
+function Icon({ name, size = 14, strokeWidth = 1.7 }) {
+  return <svg aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">{iconPaths[name]}</svg>;
+}
+
+const INITIAL_PRODUCTS = [
   {
-    id: 'milk-250', label: 'Susu 250 ml', name: 'Susu pasteurisasi', size: '250 ml', unit: 'botol',
-    batches: [{ day: '27', month: 'DES', daysLeft: '2 hari lagi', code: 'BCH-2626-02' }, { day: '30', month: 'DES', daysLeft: '5 hari lagi', code: 'BCH-2626-03' }, { day: '02', month: 'JAN', daysLeft: '8 hari lagi', code: 'BCH-2626-04' }],
+    id: 'susu-250',
+    name: 'Susu 250 ml',
+    price: 8500,
+    unit: 'botol',
+    priceUnit: 'botol',
+    icon: 'carton',
+    tone: 'green',
+    batches: [
+      { code: 'BCH-2026-01', expires: '29 Des 2026', due: 'Besok', daysLeft: 1, stock: 3 },
+      { code: 'BCH-2026-04', expires: '01 Jan 2027', due: '4 hari', daysLeft: 4, stock: 5 },
+      { code: 'BCH-2026-07', expires: '04 Jan 2027', due: '7 hari', daysLeft: 7, stock: 6 },
+      { code: 'BCH-2026-09', expires: '08 Jan 2027', due: '11 hari', daysLeft: 11, stock: 4 },
+    ],
   },
   {
-    id: 'milk-1l', label: 'Susu 1 L', name: 'Susu pasteurisasi', size: '1 L', unit: 'botol',
-    batches: [{ day: '28', month: 'DES', daysLeft: '3 hari lagi', code: 'BCH-2626-05' }, { day: '03', month: 'JAN', daysLeft: '9 hari lagi', code: 'BCH-2701-01' }, { day: '10', month: 'JAN', daysLeft: '16 hari lagi', code: 'BCH-2701-02' }],
+    id: 'susu-1l',
+    name: 'Susu 1L',
+    price: 26000,
+    unit: 'karton',
+    priceUnit: 'karton',
+    icon: 'bottle',
+    tone: 'green',
+    batches: [
+      { code: 'BCH-2026-02', expires: '30 Des 2026', due: '2 hari', daysLeft: 2, stock: 2 },
+      { code: 'BCH-2026-05', expires: '03 Jan 2027', due: '6 hari', daysLeft: 6, stock: 4 },
+      { code: 'BCH-2026-08', expires: '10 Jan 2027', due: '13 hari', daysLeft: 13, stock: 3 },
+    ],
   },
   {
-    id: 'yogurt-150', label: 'Yogurt 150 ml', name: 'Yogurt stroberi', size: '150 ml', unit: 'cup',
-    batches: [{ day: '27', month: 'DES', daysLeft: '2 hari lagi', code: 'BCH-2626-06' }, { day: '29', month: 'DES', daysLeft: '4 hari lagi', code: 'BCH-2626-07' }, { day: '03', month: 'JAN', daysLeft: '9 hari lagi', code: 'BCH-2701-03' }],
+    id: 'yogurt-150',
+    name: 'Yogurt 150 ml',
+    price: 7000,
+    unit: 'cup',
+    priceUnit: 'cup',
+    icon: 'cone',
+    tone: 'orange',
+    batches: [
+      { code: 'YGR-2026-02', expires: '29 Des 2026', due: 'Besok', daysLeft: 1, stock: 1 },
+      { code: 'YGR-2026-05', expires: '02 Jan 2027', due: '5 hari', daysLeft: 5, stock: 5 },
+      { code: 'YGR-2026-08', expires: '09 Jan 2027', due: '12 hari', daysLeft: 12, stock: 8 },
+    ],
+  },
+  {
+    id: 'keju-200',
+    name: 'Keju 200 g',
+    price: 22000,
+    unit: 'pak',
+    priceUnit: 'pak',
+    icon: 'cheese',
+    tone: 'slate',
+    batches: [
+      { code: 'KEJ-2026-01', expires: '05 Jan 2027', due: '8 hari', daysLeft: 8, stock: 2 },
+      { code: 'KEJ-2026-04', expires: '12 Jan 2027', due: '15 hari', daysLeft: 15, stock: 4 },
+    ],
   },
 ];
 
-const initialBatchStock = { 'milk-250': [3, 10, 5], 'milk-1l': [2, 4, 3], 'yogurt-150': [1, 2, 1] };
+const INITIAL_SOLD = {
+  'susu-250': 8,
+  'susu-1l': 1,
+  'yogurt-150': 3,
+  'keju-200': 2,
+};
+
+const INITIAL_ACTIVITIES = [
+  { id: 'activity-1', title: 'Terjual 2× Susu 250 ml', sub: 'Batch BCH-2026-01', time: '15:24' },
+  { id: 'activity-2', title: 'Terima 12× Susu 250 ml', sub: 'Scan QR · BCH-2026-09', time: '14:10', tone: 'green' },
+  { id: 'activity-3', title: 'Terjual 1× Yogurt 150 ml', sub: 'Batch YGR-2026-02', time: '11:35' },
+];
+
+const SHIFT_DATE = 'Senin, 28 Desember 2026';
+const DAMAGE_REASONS = ['Kemasan rusak', 'Bocor', 'Kedaluwarsa', 'Lainnya'];
+
+function formatRupiah(value) {
+  return `Rp ${new Intl.NumberFormat('id-ID').format(value)}`;
+}
+
+function stockOf(product) {
+  return product.batches.reduce((total, batch) => total + batch.stock, 0);
+}
+
+function priorityStockOf(product) {
+  return product.batches
+    .filter(batch => batch.daysLeft <= 3)
+    .reduce((total, batch) => total + batch.stock, 0);
+}
+
+function matchesQuery(product, query) {
+  if (!query) return true;
+  return product.name.toLowerCase().includes(query)
+    || product.batches.some(batch => batch.code.toLowerCase().includes(query));
+}
+
+function currentTime() {
+  const parts = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+  const hour = parts.find(part => part.type === 'hour')?.value || '00';
+  const minute = parts.find(part => part.type === 'minute')?.value || '00';
+  return `${hour}:${minute}`;
+}
+
+function finderCell(x, y, left, top) {
+  const dx = x - left;
+  const dy = y - top;
+  if (dx < 0 || dx > 6 || dy < 0 || dy > 6) return null;
+  return dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4);
+}
+
+function QrPreview({ value }) {
+  const cells = useMemo(() => {
+    let seed = [...value].reduce((total, char) => (total * 31 + char.charCodeAt(0)) >>> 0, 371);
+    const next = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    const matrix = [];
+    for (let y = 0; y < 29; y += 1) {
+      for (let x = 0; x < 29; x += 1) {
+        const fixed = finderCell(x, y, 0, 0) ?? finderCell(x, y, 22, 0) ?? finderCell(x, y, 0, 22);
+        const dark = fixed === null ? next() > 0.51 : fixed;
+        if (dark) matrix.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1"/>);
+      }
+    }
+    return matrix;
+  }, [value]);
+
+  return <svg className="sd-qr-svg" viewBox="-3 -3 35 35" role="img" aria-label={`Pola QR untuk ${value}`}><rect x="-3" y="-3" width="35" height="35" fill="#fff"/><g fill="#232527">{cells}</g></svg>;
+}
 
 export default function SellerDashboardPage({ onNavigate, onLogout }) {
-  const [activeProductId, setActiveProductId] = useState(products[0].id);
-  const [batchStock, setBatchStock] = useState(initialBatchStock);
-  const [sales, setSales] = useState({ 'milk-250': 0, 'milk-1l': 0, 'yogurt-150': 0 });
-  const [notice, setNotice] = useState('');
-  const activeProduct = products.find(product => product.id === activeProductId) || products[0];
-  const activeBatchStock = batchStock[activeProduct.id];
-  const stock = activeBatchStock.reduce((total, quantity) => total + quantity, 0);
-  const priorityStock = activeBatchStock[0];
-  const safeStock = stock - priorityStock;
+  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [activeId, setActiveId] = useState(INITIAL_PRODUCTS[0].id);
+  const [soldToday, setSoldToday] = useState(INITIAL_SOLD);
+  const [totalSold, setTotalSold] = useState(14);
+  const [revenue, setRevenue] = useState(149000);
+  const [activities, setActivities] = useState(INITIAL_ACTIVITIES);
+  const [query, setQuery] = useState('');
+  const [saleQty, setSaleQty] = useState(1);
+  const [toast, setToast] = useState('');
+  const [dialog, setDialog] = useState(null);
+  const [damageQty, setDamageQty] = useState(1);
+  const [damageReason, setDamageReason] = useState(DAMAGE_REASONS[0]);
+  const [damageError, setDamageError] = useState('');
+  const toastTimer = useRef(null);
+  const activitySequence = useRef(10);
 
-  function sellOne() {
-    if (stock === 0) {
-      setNotice('Stok produk ini sudah habis.');
-      return;
+  const activeProduct = products.find(product => product.id === activeId) || products[0];
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredProducts = products.filter(product => matchesQuery(product, normalizedQuery));
+  const visibleBatches = activeProduct.batches.filter(batch => {
+    if (!normalizedQuery) return true;
+    return activeProduct.name.toLowerCase().includes(normalizedQuery) || batch.code.toLowerCase().includes(normalizedQuery);
+  });
+  const totalStock = stockOf(activeProduct);
+  const priorityStock = priorityStockOf(activeProduct);
+  const safeStock = totalStock - priorityStock;
+  const globalStock = products.reduce((total, product) => total + stockOf(product), 0);
+  const globalPriority = products.reduce((total, product) => total + priorityStockOf(product), 0);
+  const activeProductCount = products.filter(product => stockOf(product) > 0).length;
+  const topSeller = [...products].sort((a, b) => (soldToday[b.id] || 0) - (soldToday[a.id] || 0))[0];
+  const topSellerSold = soldToday[topSeller.id] || 0;
+  const maxQuickQty = Math.max(1, Math.min(12, totalStock));
+  const selectedQty = Math.min(Math.max(1, saleQty), maxQuickQty);
+  const qrBatch = activeProduct.batches.find(batch => batch.stock > 0) || activeProduct.batches[0];
+
+  useEffect(() => {
+    if (!normalizedQuery) return;
+    if (!filteredProducts.some(product => product.id === activeId) && filteredProducts.length > 0) {
+      setActiveId(filteredProducts[0].id);
+      setSaleQty(1);
     }
-    setBatchStock(current => {
-      const updated = [...current[activeProduct.id]];
-      const firstAvailableBatch = updated.findIndex(quantity => quantity > 0);
-      updated[firstAvailableBatch] -= 1;
-      return { ...current, [activeProduct.id]: updated };
-    });
-    setSales(current => ({ ...current, [activeProduct.id]: current[activeProduct.id] + 1 }));
-    setNotice('Penjualan tercatat · stok FEFO diperbarui');
-    window.clearTimeout(window.__sellerNotice);
-    window.__sellerNotice = window.setTimeout(() => setNotice(''), 2200);
+  }, [normalizedQuery, filteredProducts, activeId]);
+
+  useEffect(() => {
+    if (!dialog) return undefined;
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') setDialog(null);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [dialog]);
+
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  function showToast(message) {
+    setToast(message);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), 2600);
   }
 
-  return <main className="seller-page">
-    <SellerHeader onNavigate={onNavigate}/>
-    <div className="seller-product-tabs" role="tablist" aria-label="Produk di toko">{products.map(product => <button key={product.id} role="tab" aria-selected={activeProduct.id === product.id} className={activeProduct.id === product.id ? 'selected' : ''} onClick={() => setActiveProductId(product.id)}>{product.label} <b>{batchStock[product.id].reduce((total, quantity) => total + quantity, 0)}</b></button>)}</div>
-    <section className="seller-inventory-card"><div className="inventory-title"><span>{activeProduct.name} · Total di rak</span><span className="inventory-pill"><SellerIcon name="box" size={10}/> {activeProduct.size}</span></div><div className="inventory-number"><strong>{stock}</strong><span>{activeProduct.unit}</span></div><div className="seller-stock-stats"><div className="stock-priority"><span>Prioritas jual</span><b>{priorityStock}</b></div><div className="stock-safe"><span>Stok aman</span><b>{safeStock}</b></div></div><div className="seller-sales-note"><SellerIcon name="calendar" size={10}/> {sales[activeProduct.id] === 0 ? 'Belum ada penjualan hari ini' : `${sales[activeProduct.id]} penjualan hari ini tercatat`}</div><button className="quick-sell-button" onClick={sellOne} disabled={stock === 0}><span className="quick-sell-icon"><SellerIcon name="bag" size={13}/></span><b>Terjual 1 {activeProduct.unit}</b><span className="sell-shortcut">−1 ↵</span></button><div className="seller-utility-buttons"><button onClick={() => setNotice(`Laporan barang rusak dicatat untuk ${activeProduct.label}.`)}><SellerIcon name="warning" size={10}/> Lapor rusak</button><button onClick={() => setNotice(`Stok ${activeProduct.label} cocok dengan catatan aplikasi.`)}><SellerIcon name="check" size={10}/> Cocokkan stok</button></div></section>
-    <section className="seller-batch-section"><div className="seller-section-heading"><h2>Jual dari atas lebih dulu</h2><span>✧ FEFO ({activeProduct.batches.length})</span></div><div className="seller-batch-list">{activeProduct.batches.map((batch, index) => <div key={batch.code} className={`seller-batch-row ${index === 0 ? 'priority' : ''}`}><span className="batch-date"><b>{batch.day}</b><small>{batch.month}</small></span><span className="batch-data"><b><i className={`batch-dot ${index === 0 ? 'red' : 'green'}`}/> {batch.daysLeft}</b><small>{batch.code}</small></span><strong>{activeBatchStock[index]}<small>{activeProduct.unit}</small></strong></div>)}</div><button className="show-more-batches" onClick={() => onNavigate('/seller/receive')}>⌄ &nbsp; Lihat batch lainnya</button></section>
-    <SellerBottomNav active="/seller" onNavigate={onNavigate}/>
-    {notice && <div className="seller-toast" role="status">{notice}</div>}
-  </main>;
+  function addActivity(entry) {
+    activitySequence.current += 1;
+    setActivities(current => [
+      { id: `activity-${activitySequence.current}`, time: currentTime(), ...entry },
+      ...current,
+    ].slice(0, 6));
+  }
+
+  function selectProduct(id) {
+    setActiveId(id);
+    setSaleQty(1);
+  }
+
+  function commitSale(product, requestedQty, specificCode = null) {
+    const available = specificCode
+      ? product.batches.find(batch => batch.code === specificCode)?.stock || 0
+      : stockOf(product);
+    const qty = Math.min(requestedQty, available);
+    if (qty <= 0) {
+      showToast(`Stok ${product.name} sudah habis.`);
+      return;
+    }
+
+    let remaining = qty;
+    const touched = [];
+    const nextBatches = product.batches.map(batch => {
+      if (remaining <= 0) return batch;
+      if (specificCode && batch.code !== specificCode) return batch;
+      const taken = Math.min(batch.stock, remaining);
+      if (taken <= 0) return batch;
+      remaining -= taken;
+      touched.push({ code: batch.code, qty: taken });
+      return { ...batch, stock: batch.stock - taken };
+    });
+
+    setProducts(current => current.map(item => item.id === product.id ? { ...item, batches: nextBatches } : item));
+    setSoldToday(current => ({ ...current, [product.id]: (current[product.id] || 0) + qty }));
+    setTotalSold(current => current + qty);
+    setRevenue(current => current + qty * product.price);
+    addActivity({
+      title: `Terjual ${qty}× ${product.name}`,
+      sub: touched.length === 1 ? `Batch ${touched[0].code}` : `Batch ${touched[0].code} +${touched.length - 1}`,
+    });
+    setSaleQty(1);
+    showToast(`${qty} ${product.unit} ${product.name} terjual · stok FEFO diperbarui`);
+  }
+
+  function handleQuickSell() {
+    commitSale(activeProduct, selectedQty);
+  }
+
+  function handleRowSell(batch) {
+    commitSale(activeProduct, 1, batch.code);
+  }
+
+  function openDamageDialog() {
+    if (totalStock <= 0) {
+      showToast(`Stok ${activeProduct.name} sudah habis.`);
+      return;
+    }
+    setDamageQty(1);
+    setDamageReason(DAMAGE_REASONS[0]);
+    setDamageError('');
+    setDialog({ type: 'damage' });
+  }
+
+  function submitDamage(event) {
+    event.preventDefault();
+    const qty = Math.max(1, Number(damageQty) || 1);
+    if (qty > totalStock) {
+      setDamageError(`Stok tersedia hanya ${totalStock} ${activeProduct.unit}.`);
+      return;
+    }
+
+    let remaining = qty;
+    const touched = [];
+    const nextBatches = activeProduct.batches.map(batch => {
+      if (remaining <= 0) return batch;
+      const taken = Math.min(batch.stock, remaining);
+      if (taken <= 0) return batch;
+      remaining -= taken;
+      touched.push({ code: batch.code, qty: taken });
+      return { ...batch, stock: batch.stock - taken };
+    });
+
+    setProducts(current => current.map(item => item.id === activeProduct.id ? { ...item, batches: nextBatches } : item));
+    addActivity({
+      title: `Rusak ${qty}× ${activeProduct.name}`,
+      sub: `Batch ${touched[0].code} · ${damageReason}`,
+      tone: 'orange',
+    });
+    setDialog(null);
+    showToast(`Laporan rusak ${qty} ${activeProduct.unit} ${activeProduct.name} dicatat.`);
+  }
+
+  function handleMatchStock() {
+    showToast(`Stok ${activeProduct.name} cocok dengan catatan aplikasi (${totalStock} ${activeProduct.unit}).`);
+  }
+
+  function handleDownloadQr() {
+    const svg = document.querySelector('.sd-qr-dialog .sd-qr-svg');
+    if (!svg) return;
+    const source = new XMLSerializer().serializeToString(svg);
+    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${qrBatch.code}-${activeProduct.id}.svg`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast(`QR ${qrBatch.code} berhasil diunduh.`);
+  }
+
+  function goTo(path) {
+    if (path !== '/seller') onNavigate(path);
+  }
+
+  const navItems = [
+    { label: 'Catat Penjualan', path: '/seller', icon: 'register' },
+    { label: 'Terima Barang', path: '/seller/receive', icon: 'scan' },
+    { label: 'Pesan Stok', path: '/seller/order', icon: 'archive', badge: 1 },
+    { label: 'Profil & Warung', path: '/seller/profile', icon: 'profile' },
+  ];
+
+  return <div className="seller-dash">
+    <aside className="sd-sidebar">
+      <div className="sd-brand">
+        <span className="sd-brand-mark"><Icon name="shop" size={14}/></span>
+        <div><b>Warung Segar</b><small>Warung Bu Sari</small></div>
+      </div>
+
+      <nav className="sd-nav" aria-label="Navigasi penjual">
+        {navItems.map(item => <button
+          key={item.path}
+          type="button"
+          className={`sd-nav-item ${item.path === '/seller' ? 'is-active' : ''}`}
+          aria-current={item.path === '/seller' ? 'page' : undefined}
+          onClick={() => goTo(item.path)}
+        >
+          <Icon name={item.icon} size={11}/>
+          <span>{item.label}</span>
+          {item.badge ? <i className="sd-nav-badge">{item.badge}</i> : null}
+        </button>)}
+      </nav>
+
+      <section className="sd-shift" aria-label="Ringkasan shift">
+        <div className="sd-shift-top"><b>Shift Siang</b><span><i/> Aktif</span></div>
+        <div className="sd-shift-mid"><span>Terjual hari ini</span><strong>{totalSold} unit</strong></div>
+        <p>Omzet sementara: {formatRupiah(revenue)}</p>
+      </section>
+    </aside>
+
+    <main className="sd-main">
+      <header className="sd-topbar">
+        <div className="sd-topbar-title">
+          <h1>Catat Penjualan</h1>
+          <p>{SHIFT_DATE} · Pantau rak &amp; urutan FEFO</p>
+        </div>
+
+        <div className="sd-topbar-actions">
+          <label className="sd-search">
+            <Icon name="search" size={10}/>
+            <span className="sd-sr-only">Cari produk atau kode batch</span>
+            <input
+              type="search"
+              value={query}
+              placeholder="Cari produk atau kode batch..."
+              onChange={event => setQuery(event.target.value)}
+              onKeyDown={event => { if (event.key === 'Escape') setQuery(''); }}
+            />
+            {query && <button type="button" className="sd-search-clear" aria-label="Hapus pencarian" onClick={() => setQuery('')}><Icon name="close" size={7}/></button>}
+          </label>
+          <button type="button" className="sd-receive-btn" onClick={() => onNavigate('/seller/receive')}>
+            <Icon name="scan" size={11}/>
+            <span>Terima Barang</span>
+          </button>
+          <button type="button" className="sd-profile-btn" onClick={() => onNavigate('/seller/profile')} aria-label="Buka profil Bu Sari">
+            <span className="sd-avatar">BS</span>
+            <span>Bu Sari</span>
+          </button>
+        </div>
+      </header>
+
+      <div className="sd-content">
+        <section className="sd-stats" aria-label="Ringkasan penjualan">
+          <article className="sd-stat-card">
+            <div>
+              <span className="sd-stat-label">Total Stok di Rak</span>
+              <strong className="sd-stat-value">{globalStock} unit</strong>
+              <small className="sd-stat-sub">{activeProductCount} produk aktif siap jual</small>
+            </div>
+            <span className="sd-stat-icon green"><Icon name="clipboard" size={12}/></span>
+          </article>
+          <article className="sd-stat-card">
+            <div>
+              <span className="sd-stat-label">Prioritas Jual (FEFO)</span>
+              <strong className="sd-stat-value orange">{globalPriority} unit</strong>
+              <small className="sd-stat-sub">{globalPriority > 0 ? 'Kedaluwarsa dalam 3 hari' : 'Tidak ada batch mendesak'}</small>
+            </div>
+            <span className="sd-stat-icon orange"><Icon name="clock" size={12}/></span>
+          </article>
+          <article className="sd-stat-card">
+            <div>
+              <span className="sd-stat-label">Produk Terlaris</span>
+              <strong className="sd-stat-value">{topSeller.name}</strong>
+              <small className="sd-stat-sub green-text">{topSellerSold} {topSeller.unit} terjual hari ini</small>
+            </div>
+            <span className="sd-stat-icon slate"><Icon name="trending" size={12}/></span>
+          </article>
+        </section>
+
+        <div className="sd-left">
+          <div className="sd-section-head">
+            <h2>Pilih Produk</h2>
+            <p>Klik produk untuk catat penjualan atau cek batch</p>
+          </div>
+
+          <div className="sd-products" role="tablist" aria-label="Pilih produk">
+            {filteredProducts.map(product => {
+              const stock = stockOf(product);
+              const active = product.id === activeProduct.id;
+              return <button
+                key={product.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`sd-product ${active ? 'is-active' : ''}`}
+                onClick={() => selectProduct(product.id)}
+              >
+                <span className="sd-product-top">
+                  <span className={`sd-product-icon tone-${product.tone}`}><Icon name={product.icon} size={10}/></span>
+                  <span className="sd-product-count">{stock}</span>
+                </span>
+                <b className="sd-product-name">{product.name}</b>
+                <small className="sd-product-price">{formatRupiah(product.price)} / {product.priceUnit}</small>
+              </button>;
+            })}
+            {filteredProducts.length === 0 && <div className="sd-empty-search">
+              <b>Produk tidak ditemukan</b>
+              <span>Tidak ada produk atau kode batch yang cocok dengan “{query.trim()}”.</span>
+              <button type="button" onClick={() => setQuery('')}>Hapus pencarian</button>
+            </div>}
+          </div>
+
+          <section className="sd-batches" aria-label="Antrean batch FEFO">
+            <header className="sd-batches-head">
+              <div>
+                <h2>Antrean Batch FEFO</h2>
+                <span className="sd-fefo-pill">Jual paling dekat dulu</span>
+              </div>
+              <span className="sd-batches-product">{activeProduct.name} ({visibleBatches.length} batch)</span>
+            </header>
+
+            <div className="sd-table-wrap">
+              <table className="sd-batch-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Kode Batch</th>
+                    <th scope="col">Kedaluwarsa</th>
+                    <th scope="col">Sisa</th>
+                    <th scope="col">Prioritas</th>
+                    <th scope="col" className="sd-align-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleBatches.map(batch => {
+                    const isPriority = batch.daysLeft <= 3;
+                    return <tr key={batch.code}>
+                      <td><span className="sd-batch-code">{batch.code}</span></td>
+                      <td><span className="sd-batch-expiry">{batch.expires} <span>({batch.due})</span></span></td>
+                      <td><strong className="sd-batch-stock">{batch.stock}</strong></td>
+                      <td><span className={`sd-priority-pill ${isPriority ? 'is-priority' : 'is-safe'}`}>{isPriority ? 'Jual duluan' : 'Aman'}</span></td>
+                      <td className="sd-align-right">
+                        <button
+                          type="button"
+                          className={`sd-batch-action ${isPriority ? 'is-dark' : ''}`}
+                          disabled={batch.stock <= 0}
+                          onClick={() => handleRowSell(batch)}
+                          aria-label={`Catat penjualan 1 ${activeProduct.unit} dari batch ${batch.code}`}
+                        >{batch.stock > 0 ? '-1 Terjual' : 'Habis'}</button>
+                      </td>
+                    </tr>;
+                  })}
+                  {visibleBatches.length === 0 && <tr><td colSpan="5" className="sd-empty-row">Tidak ada batch yang cocok dengan pencarian.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="sd-batch-cards">
+              {visibleBatches.map(batch => {
+                const isPriority = batch.daysLeft <= 3;
+                return <article className="sd-batch-card" key={batch.code}>
+                  <div className="sd-batch-card-main">
+                    <div className="sd-batch-card-top">
+                      <span className="sd-batch-code">{batch.code}</span>
+                      <span className={`sd-priority-pill ${isPriority ? 'is-priority' : 'is-safe'}`}>{isPriority ? 'Jual duluan' : 'Aman'}</span>
+                    </div>
+                    <div className="sd-batch-card-meta">
+                      <span>{batch.expires} ({batch.due})</span>
+                      <strong>{batch.stock} tersisa</strong>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className={`sd-batch-action ${isPriority ? 'is-dark' : ''}`}
+                    disabled={batch.stock <= 0}
+                    onClick={() => handleRowSell(batch)}
+                  >{batch.stock > 0 ? '-1 Terjual' : 'Habis'}</button>
+                </article>;
+              })}
+              {visibleBatches.length === 0 && <p className="sd-empty-row">Tidak ada batch yang cocok dengan pencarian.</p>}
+            </div>
+          </section>
+        </div>
+
+        <aside className="sd-right">
+          <section className="sd-detail" aria-label="Kasir cepat">
+            <header className="sd-detail-head">
+              <span>Kasir Cepat</span>
+              <span className="sd-fefo-active">FEFO Aktif</span>
+            </header>
+            <h2>{activeProduct.name}</h2>
+            <div className="sd-detail-stock">
+              <strong>{totalStock}</strong>
+              <span>{activeProduct.unit} di rak</span>
+            </div>
+
+            <div className="sd-stock-split">
+              <div className="sd-stock-tile priority"><span>Prioritas</span><b>{priorityStock}</b></div>
+              <div className="sd-stock-tile safe"><span>Aman</span><b>{safeStock}</b></div>
+            </div>
+
+            <div className={`sd-sale-control ${totalStock <= 0 ? 'is-disabled' : ''}`}>
+              <button type="button" className="sd-sale-main" disabled={totalStock <= 0} onClick={handleQuickSell}>
+                <span className="sd-sale-icon"><Icon name="bag" size={9}/></span>
+                <span>{totalStock > 0 ? 'Catat terjual' : 'Stok habis'}</span>
+              </button>
+              <label className="sd-sale-qty">
+                <span className="sd-sr-only">Jumlah yang dijual</span>
+                <select value={selectedQty} disabled={totalStock <= 0} onChange={event => setSaleQty(Number(event.target.value))}>
+                  {Array.from({ length: maxQuickQty }, (_, index) => index + 1).map(value => <option key={value} value={value}>{value} {activeProduct.unit}</option>)}
+                </select>
+                <Icon name="chevronDown" size={6}/>
+              </label>
+            </div>
+
+            <div className="sd-utility-row">
+              <button type="button" className="sd-utility-btn" disabled={totalStock <= 0} onClick={openDamageDialog}>
+                <Icon name="warning" size={10}/>
+                <span>Lapor rusak</span>
+              </button>
+              <button type="button" className="sd-utility-btn" onClick={handleMatchStock}>
+                <Icon name="checkSquare" size={10}/>
+                <span>Cocokkan<br/>stok</span>
+              </button>
+            </div>
+
+            <button type="button" className="sd-qr-btn" onClick={() => setDialog({ type: 'qr' })}>
+              <Icon name="qr" size={10}/>
+              <span>Generate QR</span>
+            </button>
+          </section>
+
+          <section className="sd-activity" aria-label="Aktivitas terkini">
+            <h2>Aktivitas Terkini</h2>
+            <div className="sd-activity-list">
+              {activities.map(activity => <article className="sd-activity-item" key={activity.id}>
+                <div>
+                  <b>{activity.title}</b>
+                  <small className={activity.tone ? `tone-${activity.tone}` : ''}>{activity.sub}</small>
+                </div>
+                <time>{activity.time}</time>
+              </article>)}
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <nav className="sd-mobile-nav" aria-label="Navigasi penjual">
+      {navItems.map(item => <button
+        key={item.path}
+        type="button"
+        className={item.path === '/seller' ? 'is-active' : ''}
+        aria-current={item.path === '/seller' ? 'page' : undefined}
+        onClick={() => goTo(item.path)}
+      >
+        <span className="sd-mobile-nav-icon"><Icon name={item.icon} size={18}/>{item.badge ? <i>{item.badge}</i> : null}</span>
+        <span>{item.label === 'Catat Penjualan' ? 'Jual' : item.label === 'Profil & Warung' ? 'Profil' : item.label}</span>
+      </button>)}
+    </nav>
+
+    {toast && <div className="sd-toast" role="status">{toast}</div>}
+
+    {dialog?.type === 'damage' && <div className="sd-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setDialog(null); }}>
+      <form className="sd-modal sd-damage-dialog" role="dialog" aria-modal="true" aria-labelledby="sd-damage-title" onSubmit={submitDamage}>
+        <header className="sd-modal-head">
+          <div>
+            <span>Lapor barang rusak</span>
+            <h2 id="sd-damage-title">{activeProduct.name}</h2>
+          </div>
+          <button type="button" className="sd-modal-close" aria-label="Tutup" onClick={() => setDialog(null)}><Icon name="close" size={12}/></button>
+        </header>
+        <p className="sd-modal-copy">Stok rusak akan dikurangi dari batch terdekat. Stok tersedia saat ini {totalStock} {activeProduct.unit}.</p>
+        <label className="sd-modal-field">
+          <span>Jumlah rusak</span>
+          <input type="number" min="1" max={Math.max(1, totalStock)} value={damageQty} onChange={event => { setDamageQty(event.target.value); setDamageError(''); }} required/>
+        </label>
+        <label className="sd-modal-field">
+          <span>Alasan</span>
+          <select value={damageReason} onChange={event => setDamageReason(event.target.value)}>
+            {DAMAGE_REASONS.map(reason => <option key={reason} value={reason}>{reason}</option>)}
+          </select>
+        </label>
+        {damageError && <p className="sd-modal-error" role="alert">{damageError}</p>}
+        <div className="sd-modal-actions">
+          <button type="button" className="sd-modal-secondary" onClick={() => setDialog(null)}>Batal</button>
+          <button type="submit" className="sd-modal-primary">Catat laporan</button>
+        </div>
+      </form>
+    </div>}
+
+    {dialog?.type === 'qr' && <div className="sd-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setDialog(null); }}>
+      <div className="sd-modal sd-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="sd-qr-title">
+        <header className="sd-modal-head">
+          <div>
+            <span>Generate QR</span>
+            <h2 id="sd-qr-title">{activeProduct.name}</h2>
+          </div>
+          <button type="button" className="sd-modal-close" aria-label="Tutup" onClick={() => setDialog(null)}><Icon name="close" size={12}/></button>
+        </header>
+        <div className="sd-qr-frame"><QrPreview value={`${qrBatch.code}-${activeProduct.id}-${totalStock}`}/></div>
+        <div className="sd-qr-meta">
+          <b>{qrBatch.code}</b>
+          <span>Kedaluwarsa {qrBatch.expires} · sisa {qrBatch.stock} {activeProduct.unit}</span>
+        </div>
+        <p className="sd-modal-copy">Tempel QR ini pada rak atau kemasan agar stok mudah dipindai saat penerimaan barang.</p>
+        <div className="sd-modal-actions">
+          <button type="button" className="sd-modal-secondary" onClick={() => setDialog(null)}>Tutup</button>
+          <button type="button" className="sd-modal-primary" onClick={handleDownloadQr}><Icon name="download" size={11}/> Unduh QR</button>
+        </div>
+      </div>
+    </div>}
+  </div>;
 }
