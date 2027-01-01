@@ -224,7 +224,7 @@ export default function SellerDashboardPage({ onNavigate, onLogout }) {
         return;
       }
       const availableWidth = document.documentElement.clientWidth;
-      const nextScale = Math.min(1.9, Math.max(0.85, availableWidth / 814));
+      const nextScale = Math.max(0.85, availableWidth / 814);
       element.style.setProperty('--px', `${nextScale}px`);
     };
     updateScale();

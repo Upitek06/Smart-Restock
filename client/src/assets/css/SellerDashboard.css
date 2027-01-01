@@ -18,11 +18,10 @@ body:has(.seller-dash) {
 
 .seller-dash {
   /* Scale the whole dashboard uniformly against the 814px design frame so
-     columns keep their proportions instead of stretching on wider screens. */
-  --px: clamp(0.85px, calc(100vw / 814), 1.9px);
+     columns fill the screen while keeping their proportions. */
+  --px: max(0.85px, calc(100vw / 814));
   box-sizing: border-box;
-  width: min(100%, calc(814 * var(--px)));
-  margin-inline: auto;
+  width: 100%;
   min-height: 100vh;
   display: flex;
   align-items: stretch;
