@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import SellerAuthIllustration from './SellerAuthIllustration.jsx';
 import grosirLogin from '../../assets/images/Grosir-Login.jpeg';
+import grosirDaftar from '../../assets/images/Grosir-Daftar-Akun.jpeg';
 import '../../assets/css/SellerAuth.css';
 
 const config = {
@@ -33,6 +34,9 @@ function FieldIcon({ name }) {
     clock: <><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></>,
     qr: <><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zm4 0h2v2h-2zm-4 4h2v2h-2zm4 0h2v2h-2z"/></>,
     bolt: <path d="m13 2-8 12h6l-1 8 8-12h-6z"/>,
+    checkCircle: <><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/></>,
+    sync: <><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 16"/><path d="M20 20v-4h-4"/></>,
+    chat: <><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 3v-5.2A7.5 7.5 0 0 1 5.5 4h7A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8.5 9.5h7m-7 3.5h4.5"/></>,
     back: <><path d="M19 12H5m7 7-7-7 7-7"/></>,
   };
   return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
@@ -46,7 +50,7 @@ function WhatsAppMark() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#25d366"/><path fill="#fff" d="M12 6.5a5.5 5.5 0 0 0-4.7 8.3L6.5 17.5l2.8-.8A5.5 5.5 0 1 0 12 6.5Zm0 9.8a4.3 4.3 0 0 1-2.3-.7l-.2-.1-1.4.4.4-1.3-.1-.2a4.3 4.3 0 1 1 3.6 1.9Zm2.4-2.9c-.1-.1-.8-.4-1-.4s-.3-.1-.4.1l-.5.7c-.1.1-.2.2-.4.1a4 4 0 0 1-1.2-.7 4.5 4.5 0 0 1-.8-1.1c-.1-.2 0-.3.1-.4l.3-.4v-.3l-.4-1c-.1-.3-.2-.3-.4-.3h-.4c-.1 0-.3.1-.4.2-.2.2-.6.6-.6 1.4 0 .8.6 1.6.7 1.7.1.2 1.1 1.7 2.7 2.4 1.5.6 1.7.5 2 .5.3 0 1-.4 1.1-.8.1-.4.1-.7.1-.8z"/></svg>;
 }
 
-export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin }) {
+export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, loginPath = '/login/seller' }) {
   const [ownerName, setOwnerName] = useState('');
   const [shopName, setShopName] = useState('');
   const [contact, setContact] = useState('');
@@ -160,6 +164,95 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin }) 
 
           <footer className="seller-login-footer">
             Belum punya akun? <button type="button" onClick={() => onNavigate('/seller/register')}>Daftar sekarang</button>
+          </footer>
+        </div>
+      </section>
+    </main>;
+  }
+
+  if (mode === 'register') {
+    return <main className="seller-login-page seller-register-page">
+      <section className="seller-login-left">
+        <header className="seller-login-brand">
+          <span className="seller-login-logo"><FieldIcon name="store"/></span>
+          <div><b>Warung Segar</b><small>Kasir &amp; Stok FEFO</small></div>
+        </header>
+
+        <div className="seller-login-hero seller-register-hero">
+          <img className="seller-login-illustration seller-register-illustration" src={grosirDaftar} alt="Pemilik warung mendaftarkan akun warung" draggable="false"/>
+          <h1>Mulai kelola warung lebih<br/>teratur dalam 2 menit.</h1>
+          <p>Daftarkan warung Anda sekali, lalu pantau stok masuk, tanggal kedaluwarsa, dan penjualan harian dari HP maupun web.</p>
+        </div>
+
+        <div className="seller-login-features">
+          <div className="seller-login-feature">
+            <span className="seller-login-feature-icon"><FieldIcon name="checkCircle"/></span>
+            <b>Gratis Mulai</b>
+            <p>Tanpa biaya awal</p>
+          </div>
+          <div className="seller-login-feature">
+            <span className="seller-login-feature-icon"><FieldIcon name="sync"/></span>
+            <b>Sinkron HP &amp; Web</b>
+            <p>Data stok selalu sama</p>
+          </div>
+          <div className="seller-login-feature">
+            <span className="seller-login-feature-icon"><FieldIcon name="chat"/></span>
+            <b>Bantuan Cepat</b>
+            <p>Lewat WhatsApp resmi</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="seller-login-right">
+        <div className="seller-login-brand seller-login-mobile-head">
+          <span className="seller-login-logo"><FieldIcon name="store"/></span>
+          <div><b>Warung Segar</b><small>Kasir &amp; Stok FEFO</small></div>
+        </div>
+        <div className="seller-register-topbar">
+          <button type="button" className="seller-register-back" onClick={() => onNavigate(loginPath)}><FieldIcon name="back"/> Kembali</button>
+          <span className="seller-login-topnote">Versi Web · Pendaftaran</span>
+        </div>
+
+        <div className="seller-login-panel">
+          <div className="seller-login-main seller-register-main">
+            <div className="seller-login-heading">
+              <h1>Daftar Akun</h1>
+              <p>Buat akun warung untuk mulai catat stok dan penjualan.</p>
+            </div>
+
+            <form className="seller-login-form seller-register-form" onSubmit={submit}>
+              <label className="seller-login-field">
+                <span className="seller-login-field-icon"><FieldIcon name="person"/></span>
+                <span className="seller-auth-sr-only">Nama pemilik</span>
+                <input type="text" placeholder="Nama pemilik (cth: Bu Sari)" value={ownerName} onChange={event => setOwnerName(event.target.value)} autoComplete="name" required/>
+              </label>
+              <label className="seller-login-field">
+                <span className="seller-login-field-icon"><FieldIcon name="store"/></span>
+                <span className="seller-auth-sr-only">Nama warung</span>
+                <input type="text" placeholder="Nama warung (cth: Warung Bu Sari)" value={shopName} onChange={event => setShopName(event.target.value)} autoComplete="organization" required/>
+              </label>
+              <label className="seller-login-field">
+                <span className="seller-login-field-icon"><FieldIcon name="phone"/></span>
+                <span className="seller-auth-sr-only">Nomor WhatsApp</span>
+                <input type="tel" placeholder="Nomor WhatsApp" value={contact} onChange={event => setContact(event.target.value)} autoComplete="tel" required/>
+              </label>
+              <label className="seller-login-field">
+                <span className="seller-login-field-icon"><FieldIcon name="lock"/></span>
+                <span className="seller-auth-sr-only">Buat kata sandi</span>
+                <input type={showPassword ? 'text' : 'password'} placeholder="Buat kata sandi (min. 6 karakter)" value={password} onChange={event => setPassword(event.target.value)} autoComplete="new-password" required minLength={6}/>
+                <button type="button" className="seller-login-eye" aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}><FieldIcon name={showPassword ? 'eye' : 'eyeOff'}/></button>
+              </label>
+              <button type="submit" className="seller-login-submit seller-register-submit">Daftar Sekarang</button>
+            </form>
+
+            {message && <p className="seller-login-message" role="status">{message}</p>}
+
+            <div className="seller-login-divider"><span>atau</span></div>
+            <button type="button" className="seller-login-google seller-register-google" onClick={() => setMessage('Pendaftaran Google belum tersedia untuk akun demo ini.')}><GoogleMark/> Daftar dengan Google</button>
+          </div>
+
+          <footer className="seller-login-footer">
+            Sudah punya akun? <button type="button" onClick={() => onNavigate(loginPath)}>Masuk di sini</button>
           </footer>
         </div>
       </section>

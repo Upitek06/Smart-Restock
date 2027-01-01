@@ -1,5 +1,5 @@
-import LoginPage from '../pages/LoginPage.jsx';
+import SellerAuthPage from '../pages/seller/SellerAuthPage.jsx';
 
 export default function RegisterRoute(props) {
-  return <LoginPage {...props} mode="register"/>;
+  return <SellerAuthPage {...props} mode="register" loginPath="/login/buyer"/>;
 }
