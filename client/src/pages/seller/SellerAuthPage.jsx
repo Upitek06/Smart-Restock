@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import SellerAuthIllustration from './SellerAuthIllustration.jsx';
+import grosirLogin from '../../assets/images/Grosir-Login.jpeg';
 import '../../assets/css/SellerAuth.css';
 
 const config = {
@@ -91,7 +92,7 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin }) 
         </header>
 
         <div className="seller-login-hero">
-          <SellerAuthIllustration mode="login"/>
+          <img className="seller-login-illustration" src={grosirLogin} alt="Pemilik warung melambai di balik meja" draggable="false"/>
           <h1>Stok warung selalu segar,<br/>jualan makin tenang.</h1>
           <p>Catat penjualan harian, pantau urutan kedaluwarsa FEFO, dan terima barang lewat QR dalam satu layar.</p>
         </div>

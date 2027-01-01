@@ -49,7 +49,7 @@
 .seller-login-brand b{display:block;font-family:'Manrope','DM Sans',sans-serif;font-size:clamp(11px,1.25vw,18px);font-weight:800;letter-spacing:-.2px;color:#1c2620;line-height:1.15}
 .seller-login-brand small{display:block;margin-top:2px;color:#6b7770;font-size:clamp(8px,.85vw,12px);font-weight:500}
 .seller-login-hero{margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(16px,3vh,30px) 0}
-.seller-login-hero .seller-auth-illustration{width:clamp(150px,20vw,270px);height:auto;aspect-ratio:220/150;margin:0 auto;flex:none;color:#5d6b62}
+.seller-login-illustration{display:block;width:clamp(160px,17vw,240px);height:auto;aspect-ratio:2060/1920;margin:0 auto;flex:none;object-fit:contain;mix-blend-mode:darken}
 .seller-login-hero h1{margin:clamp(14px,2vw,26px) auto 0;max-width:min(100%,520px);font-family:'Manrope','DM Sans',sans-serif;font-size:clamp(20px,2.2vw,34px);font-weight:800;line-height:1.28;letter-spacing:-.7px;color:#161f19}
 .seller-login-hero p{margin:clamp(8px,1vw,14px) auto 0;max-width:min(88%,430px);color:#59665e;font-size:clamp(10px,1.02vw,15px);line-height:1.6}
 .seller-login-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,.95vw,14px)}
