@@ -1,5 +1,5 @@
-import LoginPage from '../pages/LoginPage.jsx';
+import SellerAuthPage from '../pages/seller/SellerAuthPage.jsx';
 
 export default function ForgotPasswordRoute(props) {
-  return <LoginPage {...props} mode="forgot"/>;
+  return <SellerAuthPage {...props} mode="forgot" loginPath="/login/buyer"/>;
 }

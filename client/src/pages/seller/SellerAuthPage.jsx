@@ -2,6 +2,7 @@ import { useState } from 'react';
 import SellerAuthIllustration from './SellerAuthIllustration.jsx';
 import grosirLogin from '../../assets/images/Grosir-Login.jpeg';
 import grosirDaftar from '../../assets/images/Grosir-Daftar-Akun.jpeg';
+import grosirLupa from '../../assets/images/Grosir-Lupa-Sandi.jpeg';
 import '../../assets/css/SellerAuth.css';
 
 const config = {
@@ -37,6 +38,8 @@ function FieldIcon({ name }) {
     checkCircle: <><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/></>,
     sync: <><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 16"/><path d="M20 20v-4h-4"/></>,
     chat: <><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 3v-5.2A7.5 7.5 0 0 1 5.5 4h7A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8.5 9.5h7m-7 3.5h4.5"/></>,
+    shield: <><path d="M12 3 5 6v5c0 4.5 2.8 7.8 7 10 4.2-2.2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></>,
+    clipboard: <><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6m-6 4h4"/></>,
     back: <><path d="M19 12H5m7 7-7-7 7-7"/></>,
   };
   return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
@@ -253,6 +256,89 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, lo
 
           <footer className="seller-login-footer">
             Sudah punya akun? <button type="button" onClick={() => onNavigate(loginPath)}>Masuk di sini</button>
+          </footer>
+        </div>
+      </section>
+    </main>;
+  }
+
+  if (mode === 'forgot') {
+    return <main className="seller-login-page seller-forgot-page">
+      <section className="seller-login-left">
+        <header className="seller-login-brand">
+          <span className="seller-login-logo"><FieldIcon name="store"/></span>
+          <div><b>Warung Segar</b><small>Kasir &amp; Stok FEFO</small></div>
+        </header>
+
+        <div className="seller-login-hero seller-forgot-hero">
+          <img className="seller-login-illustration seller-register-illustration" src={grosirLupa} alt="Pemilik warung sedang mengingat kata sandi" draggable="false"/>
+          <h1>Lupa kata sandi? Tenang,<br/>pulihkan dalam hitungan detik.</h1>
+          <p>Kami kirimkan kode verifikasi 6 digit langsung ke WhatsApp atau email terdaftar tanpa mengubah data stok Anda.</p>
+        </div>
+
+        <div className="seller-login-features">
+          <div className="seller-login-feature">
+            <span className="seller-login-feature-icon"><FieldIcon name="chat"/></span>
+            <b>OTP WhatsApp</b>
+            <p>Masuk instan 6 digit</p>
+          </div>
+          <div className="seller-login-feature">
+            <span className="seller-login-feature-icon"><FieldIcon name="shield"/></span>
+            <b>Akun Aman</b>
+            <p>Verifikasi dua langkah</p>
+          </div>
+          <div className="seller-login-feature">
+            <span className="seller-login-feature-icon"><FieldIcon name="clipboard"/></span>
+            <b>Stok Tetap Utuh</b>
+            <p>Catatan jualan terjaga</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="seller-login-right">
+        <div className="seller-login-brand seller-login-mobile-head">
+          <span className="seller-login-logo"><FieldIcon name="store"/></span>
+          <div><b>Warung Segar</b><small>Kasir &amp; Stok FEFO</small></div>
+        </div>
+        <div className="seller-register-topbar">
+          <button type="button" className="seller-register-back" onClick={() => onNavigate(loginPath)}><FieldIcon name="back"/> Kembali</button>
+          <span className="seller-login-topnote">Versi Web · Pemulihan</span>
+        </div>
+
+        <div className="seller-login-panel">
+          <div className="seller-login-main seller-forgot-main">
+            <div className="seller-login-heading">
+              <h1>Lupa Kata Sandi</h1>
+              <p>Masukkan nomor WhatsApp atau email terdaftar untuk menerima kode verifikasi.</p>
+            </div>
+
+            <form className="seller-login-form seller-forgot-form" onSubmit={submit}>
+              <label className="seller-login-field">
+                <span className="seller-login-field-icon"><FieldIcon name="chat"/></span>
+                <span className="seller-auth-sr-only">Nomor WhatsApp atau Email</span>
+                <input type="text" placeholder="Nomor WhatsApp atau Email" value={contact} onChange={event => setContact(event.target.value)} autoComplete="username" required/>
+              </label>
+              <button type="submit" className="seller-login-submit seller-forgot-submit">Kirim Kode OTP</button>
+            </form>
+
+            {message && <p className="seller-login-message" role="status">{message}</p>}
+
+            <div className="seller-forgot-steps">
+              <div className="seller-forgot-steps-title">Alur pemulihan akun</div>
+              <div className="seller-forgot-step-grid">
+                <div className="seller-forgot-step"><small>01</small><b>Isi Kontak</b></div>
+                <div className="seller-forgot-step"><small>02</small><b>Cek OTP</b></div>
+                <div className="seller-forgot-step"><small>03</small><b>Sandi Baru</b></div>
+              </div>
+              <div className="seller-forgot-help">
+                <span><FieldIcon name="chat"/></span>
+                <p>Nomor sudah tidak aktif? Hubungi CS Warung Segar di <b>0811-2200-3844</b>.</p>
+              </div>
+            </div>
+          </div>
+
+          <footer className="seller-login-footer">
+            Ingat kata sandi Anda? <button type="button" onClick={() => onNavigate(loginPath)}>Kembali ke Login</button>
           </footer>
         </div>
       </section>
