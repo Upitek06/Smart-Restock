@@ -35,19 +35,6 @@
     min-height: calc(100vh / var(--desktop-zoom));
   }
 
-  .seller-dashboard-app {
-    --seller-dash-zoom: 1;
-    zoom: var(--seller-dash-zoom);
-  }
-
-  @supports (zoom: calc(100vw / 1066.67px)) {
-    .seller-dashboard-app {
-      --seller-dash-zoom: max(1, calc(100vw / 1066.67px));
-      zoom: var(--seller-dash-zoom);
-      min-height: calc(100vh / var(--seller-dash-zoom));
-    }
-  }
-
   .map-app {
     height: calc(100vh / var(--desktop-zoom));
     min-height: 414px;

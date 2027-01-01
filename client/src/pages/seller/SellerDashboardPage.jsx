@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import '../../assets/css/SellerDashboard.css';
 
 const iconPaths = {
@@ -9,19 +9,20 @@ const iconPaths = {
   profile: <><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></>,
   search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
   trending: <><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></>,
-  clipboard: <><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6v3H9zM8.5 13l2.3 2.3 4.7-4.8"/></>,
+  clipboard: <><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6v2.5H9z" fill="currentColor" stroke="none"/><path d="m8.5 13 2.3 2.3 4.7-4.8"/></>,
+  alertFill: <><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="M12 7.4v5.2" stroke="#fff" strokeWidth="2"/><circle cx="12" cy="16.1" r="1" fill="#fff" stroke="none"/></>,
   clock: <><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></>,
   warning: <><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></>,
   bag: <><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8a3 3 0 1 1 6 0"/></>,
-  qr: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM19 19h2v2h-2zM17 19v2"/></>,
+  qr: <path fill="currentColor" fillRule="evenodd" stroke="none" d="M3 3h8v8H3V3Zm2 2v4h4V5H5ZM13 3h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5ZM14 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/>,
   chevronDown: <path d="m6 9 6 6 6-6"/>,
   checkSquare: <><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 2.5 2.5L16 9"/></>,
   close: <><path d="m6 6 12 12M18 6 6 18"/></>,
   download: <><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 20h16"/></>,
-  carton: <><path d="M7 3h8l3 4v14H7V3Z"/><path d="M7 7h11M10 3v4M15 3v4M10 13h4"/></>,
-  bottle: <><path d="M10 3h4M10 6h4v3l1.5 2.5V21h-7V11.5L10 9V6Z"/><path d="M8.5 13h7"/></>,
+  carton: <><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M9 7.5h6M9 11h4M9 17h6"/></>,
+  bottle: <><path d="M9.5 2.5h5M10 5.5h4v2.7l2 3.3v8.8a1.6 1.6 0 0 1-1.6 1.6h-4.8A1.6 1.6 0 0 1 8 20.3v-8.8l2-3.3V5.5Z"/><path d="M8.2 13h6.6"/></>,
   cone: <><path d="M7 4h10l-4 7v9h-2v-9L7 4Z"/><path d="M9 8h6"/></>,
-  cheese: <><path d="M3 16 14 6l7 4v6H3Z"/><path d="M3 16h18M14 6v10"/><circle cx="8.5" cy="14" r=".8" fill="currentColor" stroke="none"/><circle cx="15.5" cy="13.5" r=".8" fill="currentColor" stroke="none"/></>,
+  cheese: <><path d="M3 16 14 6l7 4v6H3Z" fill="currentColor" stroke="none"/><circle className="sd-cheese-hole" cx="8.7" cy="14" r="1.05" fill="#fff" stroke="none"/><circle className="sd-cheese-hole" cx="15" cy="13.2" r=".85" fill="#fff" stroke="none"/></>,
 };
 
 function Icon({ name, size = 14, strokeWidth = 1.7 }) {
@@ -172,6 +173,7 @@ export default function SellerDashboardPage({ onNavigate, onLogout }) {
   const [damageQty, setDamageQty] = useState(1);
   const [damageReason, setDamageReason] = useState(DAMAGE_REASONS[0]);
   const [damageError, setDamageError] = useState('');
+  const dashRef = useRef(null);
   const toastTimer = useRef(null);
   const activitySequence = useRef(10);
 
@@ -212,6 +214,23 @@ export default function SellerDashboardPage({ onNavigate, onLogout }) {
   }, [dialog]);
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  useLayoutEffect(() => {
+    const element = dashRef.current;
+    if (!element) return undefined;
+    const updateScale = () => {
+      if (window.matchMedia('(max-width: 800px)').matches) {
+        element.style.removeProperty('--px');
+        return;
+      }
+      const availableWidth = document.documentElement.clientWidth;
+      const nextScale = Math.min(1.9, Math.max(0.85, availableWidth / 814));
+      element.style.setProperty('--px', `${nextScale}px`);
+    };
+    updateScale();
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, []);
 
   function showToast(message) {
     setToast(message);
@@ -345,7 +364,7 @@ export default function SellerDashboardPage({ onNavigate, onLogout }) {
     { label: 'Profil & Warung', path: '/seller/profile', icon: 'profile' },
   ];
 
-  return <div className="seller-dash">
+  return <div className="seller-dash" ref={dashRef}>
     <aside className="sd-sidebar">
       <div className="sd-brand">
         <span className="sd-brand-mark"><Icon name="shop" size={14}/></span>
@@ -420,7 +439,7 @@ export default function SellerDashboardPage({ onNavigate, onLogout }) {
               <strong className="sd-stat-value orange">{globalPriority} unit</strong>
               <small className="sd-stat-sub">{globalPriority > 0 ? 'Kedaluwarsa dalam 3 hari' : 'Tidak ada batch mendesak'}</small>
             </div>
-            <span className="sd-stat-icon orange"><Icon name="clock" size={12}/></span>
+            <span className="sd-stat-icon orange"><Icon name="alertFill" size={12}/></span>
           </article>
           <article className="sd-stat-card">
             <div>
@@ -428,7 +447,7 @@ export default function SellerDashboardPage({ onNavigate, onLogout }) {
               <strong className="sd-stat-value">{topSeller.name}</strong>
               <small className="sd-stat-sub green-text">{topSellerSold} {topSeller.unit} terjual hari ini</small>
             </div>
-            <span className="sd-stat-icon slate"><Icon name="trending" size={12}/></span>
+            <span className="sd-stat-icon slate"><Icon name="trending" size={12} strokeWidth={2.4}/></span>
           </article>
         </section>
 
