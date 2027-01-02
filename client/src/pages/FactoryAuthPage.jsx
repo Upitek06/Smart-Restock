@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SignInButton, SignUpButton } from '@clerk/clerk-react';
 import registerIllustration from '../assets/images/Daftar-Akun-Baru.jpeg';
 import forgotIllustration from '../assets/images/Lupa-Password2.jpeg';
 import resetIllustration from '../assets/images/Ganti-Sandi-Baru.jpeg';
@@ -161,8 +162,12 @@ export default function FactoryAuthPage({ mode, onNavigate, onRegister }) {
             </form>
 
             <div className="factory-social-options factory-auth-social">
-              <button type="button" onClick={() => setMessage('Pendaftaran Google belum tersedia untuk akun demo ini.')}><span className="google-mark">G</span> Google</button>
-              <button type="button" onClick={() => setMessage('Pendaftaran Apple belum tersedia untuk akun demo ini.')}><AuthIcon name="apple" size={13}/> Apple</button>
+              <SignUpButton mode="modal" strategy="oauth_google" routing="path" signUpUrl="/oauth-callback" redirectUrl="/oauth-callback">
+                <button type="button"><span className="google-mark">G</span> Google</button>
+              </SignUpButton>
+              <SignUpButton mode="modal" strategy="oauth_apple" routing="path" signUpUrl="/oauth-callback" redirectUrl="/oauth-callback">
+                <button type="button"><AuthIcon name="apple" size={13}/> Apple</button>
+              </SignUpButton>
             </div>
             {message && <p className="factory-login-message" role="status">{message}</p>}
             <p className="factory-auth-footnote mode-register factory-login-register">Sudah punya akun? <button type="button" onClick={() => onNavigate('/login/factory')}>Masuk</button></p>
@@ -323,7 +328,14 @@ export default function FactoryAuthPage({ mode, onNavigate, onRegister }) {
         {mode !== 'forgot' && <button className="factory-login-submit factory-auth-submit" type="submit">{mode === 'register' ? 'Buat Akun' : 'Simpan Kata Sandi'} <AuthIcon name="next" size={15}/></button>}
       </form>
 
-      {mode === 'register' && <div className="factory-social-options factory-auth-social"><button type="button" onClick={() => setMessage('Pendaftaran Google belum tersedia untuk akun demo ini.')}><span className="google-mark">G</span> Google</button><button type="button" onClick={() => setMessage('Pendaftaran Apple belum tersedia untuk akun demo ini.')}><AuthIcon name="apple" size={13}/> Apple</button></div>}
+      {mode === 'register' && <div className="factory-social-options factory-auth-social">
+        <SignUpButton mode="modal" strategy="oauth_google" routing="path" signUpUrl="/oauth-callback" redirectUrl="/oauth-callback">
+          <button type="button"><span className="google-mark">G</span> Google</button>
+        </SignUpButton>
+        <SignUpButton mode="modal" strategy="oauth_apple" routing="path" signUpUrl="/oauth-callback" redirectUrl="/oauth-callback">
+          <button type="button"><AuthIcon name="apple" size={13}/> Apple</button>
+        </SignUpButton>
+      </div>}
       {message && <p className="factory-login-message" role="status">{message}</p>}
       <p className={`factory-auth-footnote mode-${mode}`}>{mode === 'register' ? <>Sudah punya akun? <button type="button" onClick={() => onNavigate('/login/factory')}>Masuk</button></> : mode === 'forgot' ? <><button type="button" onClick={() => onNavigate('/login/factory')}>Kembali ke Masuk</button><button type="button" onClick={() => onNavigate('/reset-password/factory')}>Sudah punya kode?</button></> : <><button type="button" onClick={() => onNavigate('/login/factory')}>Kembali ke Masuk</button><button type="button" onClick={() => onNavigate('/forgot-password/factory')}>Kirim ulang kode</button></>}</p>
     </section>

@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { useSignIn, useClerk } from '@clerk/clerk-react';
+import { useAuth, SignInButton, SignUpButton } from '@clerk/clerk-react';
 import '../assets/css/login.css';
 import '../assets/css/LoginCharacter.css';
 import loginCharacter from '../assets/images/Login.png';
@@ -36,24 +36,7 @@ export default function LoginPage({ mode = 'login', role = 'factory', onNavigate
   const [via, setVia] = useState('email');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
-  const [oauthLoading, setOauthLoading] = useState(false);
-  const { signIn, setActive } = useSignIn();
-  const { openSignIn } = useClerk();
-
-  async function handleOAuthLogin(strategy) {
-    setOauthLoading(true);
-    setMessage('');
-    try {
-      await openSignIn({
-        strategy: strategy === 'google' ? 'oauth_google' : 'oauth_apple',
-        redirectUrl: window.location.origin + '/oauth-callback',
-        redirectUrlComplete: window.location.origin + '/oauth-callback',
-      });
-    } catch (err) {
-      setMessage(`Login ${strategy === 'google' ? 'Google' : 'Apple'} gagal: ${err.message}`);
-      setOauthLoading(false);
-    }
-  }
+  const { isSignedIn } = useAuth();
   const configs = {
     login: { title: <>Masuk untuk cek<br/>kesegaran susu setiap hari.</>, card: 'Masuk', sub: 'Belum punya akun?', link: 'Daftar sekarang' },
     register: { title: <>Buat akun dan temukan<br/>stok segar terdekat.</>, card: 'Daftar', sub: 'Sudah punya akun?', link: 'Masuk' },
@@ -120,7 +103,14 @@ export default function LoginPage({ mode = 'login', role = 'factory', onNavigate
       </form>
       {message && <div className='auth-message' role='status'>{message}</div>}
       {config.sub && <div className='auth-switch'>{config.sub} <button className='auth-text-link' onClick={() => onNavigate(mode === 'login' ? registerPath : loginPath)}>{config.link}</button></div>}
-      {mode === 'login' && <> <div className='auth-divider'>Atau lanjutkan dengan</div><div className='social-row'><button type='button' className={oauthLoading ? 'loading' : ''} onClick={() => handleOAuthLogin('apple')} disabled={oauthLoading}>● Apple</button><button type='button' className={oauthLoading ? 'loading' : ''} onClick={() => handleOAuthLogin('google')} disabled={oauthLoading}><b>G</b> Google</button></div></>}
+      {mode === 'login' && <> <div className='auth-divider'>Atau lanjutkan dengan</div><div className='social-row'>
+        <SignInButton mode="modal" strategy="oauth_apple" routing="path" signInUrl="/oauth-callback" redirectUrl="/oauth-callback">
+          <button type="button" className="social-btn apple">● Apple</button>
+        </SignInButton>
+        <SignInButton mode="modal" strategy="oauth_google" routing="path" signInUrl="/oauth-callback" redirectUrl="/oauth-callback">
+          <button type="button" className="social-btn google"><b>G</b> Google</button>
+        </SignInButton>
+      </div></>}
     </section>
   </section></main>;
 }

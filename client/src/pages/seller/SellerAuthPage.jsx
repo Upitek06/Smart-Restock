@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { useClerk } from '@clerk/clerk-react';
+import { useAuth, SignInButton, SignUpButton } from '@clerk/clerk-react';
 import SellerAuthIllustration from './SellerAuthIllustration.jsx';
 import grosirLogin from '../../assets/images/Grosir-Login.jpeg';
 import grosirDaftar from '../../assets/images/Grosir-Daftar-Akun.jpeg';
@@ -63,24 +63,8 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, on
   const [otpLogin, setOtpLogin] = useState(false);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
-  const [oauthLoading, setOauthLoading] = useState(false);
-  const { openSignIn } = useClerk();
+  const { isSignedIn } = useAuth();
   const current = config[mode] || config.login;
-
-  async function handleGoogleOAuth() {
-    setOauthLoading(true);
-    setMessage('');
-    try {
-      await openSignIn({
-        strategy: 'oauth_google',
-        redirectUrl: window.location.origin + '/oauth-callback',
-        redirectUrlComplete: window.location.origin + '/oauth-callback',
-      });
-    } catch (err) {
-      setMessage('Login Google gagal: ' + err.message);
-      setOauthLoading(false);
-    }
-  }
 
   async function submit(event) {
     event.preventDefault();
@@ -229,7 +213,9 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, on
 
             <div className="seller-login-divider"><span>atau</span></div>
             <div className="seller-login-social">
-              <button type="button" className="seller-login-google" onClick={handleGoogleOAuth} disabled={oauthLoading}><GoogleMark/> {oauthLoading ? 'Memproses...' : 'Google'}</button>
+              <SignInButton mode="modal" strategy="oauth_google" routing="path" signInUrl="/oauth-callback" redirectUrl="/oauth-callback">
+                <button type="button" className="seller-login-google"><GoogleMark/> Google</button>
+              </SignInButton>
               <button type="button" className="seller-login-whatsapp" onClick={() => { setOtpLogin(true); setMessage('Masukkan nomor WhatsApp untuk menerima kode masuk.'); }}><WhatsAppMark/> WhatsApp OTP</button>
             </div>
           </div>
@@ -322,7 +308,9 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, on
             {message && <p className="seller-login-message" role="status">{message}</p>}
 
             <div className="seller-login-divider"><span>atau</span></div>
-            <button type="button" className="seller-login-google seller-register-google" onClick={handleGoogleOAuth} disabled={oauthLoading}><GoogleMark/> {oauthLoading ? 'Memproses...' : 'Daftar dengan Google'}</button>
+            <SignUpButton mode="modal" strategy="oauth_google" routing="path" signUpUrl="/oauth-callback" redirectUrl="/oauth-callback">
+              <button type="button" className="seller-login-google seller-register-google"><GoogleMark/> Daftar dengan Google</button>
+            </SignUpButton>
           </div>
 
           <footer className="seller-login-footer">
@@ -440,7 +428,15 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, on
       {message && <p className='seller-auth-message' role='status'>{message}</p>}
       {mode !== 'forgot' && <>
         <div className='seller-auth-divider'><span>atau</span></div>
-        <button type='button' className='seller-auth-google' onClick={handleGoogleOAuth} disabled={oauthLoading}><GoogleMark/> {mode === 'register' ? 'Daftar dengan Google' : 'Masuk dengan Google'}</button>
+        {mode === 'register' ? (
+          <SignUpButton mode="modal" strategy="oauth_google" routing="path" signUpUrl="/oauth-callback" redirectUrl="/oauth-callback">
+            <button type="button" className="seller-auth-google"><GoogleMark/> Daftar dengan Google</button>
+          </SignUpButton>
+        ) : (
+          <SignInButton mode="modal" strategy="oauth_google" routing="path" signInUrl="/oauth-callback" redirectUrl="/oauth-callback">
+            <button type="button" className="seller-auth-google"><GoogleMark/> Masuk dengan Google</button>
+          </SignInButton>
+        )}
         {mode === 'login' && <button type='button' className='seller-auth-whatsapp' onClick={() => { setOtpLogin(true); setMessage('Masukkan nomor WhatsApp untuk menerima kode masuk.'); }}><span>▣</span> Masuk dengan OTP WhatsApp</button>}
       </>}
       <footer className='seller-auth-footer'>
