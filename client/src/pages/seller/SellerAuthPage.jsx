@@ -429,19 +429,19 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, on
           {field({ label: 'Nama pemilik', placeholder: 'Nama pemilik (cth: Bu Sari)', value: ownerName, onChange: setOwnerName, icon: 'person', autoComplete: 'name' })}
           {field({ label: 'Nama warung', placeholder: 'Nama warung (cth: Warung Bu Sari)', value: shopName, onChange: setShopName, icon: 'store', autoComplete: 'organization' })}
         </>}
-        {mode === 'login' && field({ label: otpLogin ? 'Nomor WhatsApp' : 'Nomor WhatsApp atau email', placeholder: otpLogin ? 'Nomor WhatsApp' : 'Email atau Nomor HP', value: contact, onChange: setContact, icon: otpLogin ? 'phone' : 'mail', type: otpLogin ? 'tel' : 'text', autoComplete: otpLogin ? 'tel' : 'username' })}}
-        {mode === 'register' && field({ label: 'Nomor WhatsApp', placeholder: 'Nomor WhatsApp', value: contact, onChange: setContact, icon: 'phone', type: 'tel', autoComplete: 'tel' })}}
-        {mode === 'forgot' && field({ label: 'Nomor WhatsApp atau email', placeholder: 'Nomor WhatsApp atau Email', value: contact, onChange: setContact, icon: 'mail', autoComplete: 'username' })}}
-        {mode === 'login' && !otpLogin && field({ label: 'Kata sandi', placeholder: 'Kata sandi', value: password, onChange: setPassword, icon: 'lock', type: 'password', autoComplete: 'current-password', passwordField: true })}}
-        {mode === 'register' && field({ label: 'Buat kata sandi', placeholder: 'Buat kata sandi (min. 6 karakter)', value: password, onChange: setPassword, icon: 'lock', type: 'password', autoComplete: 'new-password', passwordField: true })}}
-        {mode === 'login' && <div className='seller-auth-options'>{otpLogin ? <button type='button' className='seller-auth-text-button' onClick={() => setOtpLogin(false)}>Masuk dengan kata sandi</button> : <span/>}<button type='button' className='seller-auth-text-button' onClick={() => onNavigate('/seller/forgot-password')}>Lupa kata sandi?</button></div>}}
+        {mode === 'login' && field({ label: otpLogin ? 'Nomor WhatsApp' : 'Nomor WhatsApp atau email', placeholder: otpLogin ? 'Nomor WhatsApp' : 'Email atau Nomor HP', value: contact, onChange: setContact, icon: otpLogin ? 'phone' : 'mail', type: otpLogin ? 'tel' : 'text', autoComplete: otpLogin ? 'tel' : 'username' })}
+        {mode === 'register' && field({ label: 'Nomor WhatsApp', placeholder: 'Nomor WhatsApp', value: contact, onChange: setContact, icon: 'phone', type: 'tel', autoComplete: 'tel' })}
+        {mode === 'forgot' && field({ label: 'Nomor WhatsApp atau email', placeholder: 'Nomor WhatsApp atau Email', value: contact, onChange: setContact, icon: 'mail', autoComplete: 'username' })}
+        {mode === 'login' && !otpLogin && field({ label: 'Kata sandi', placeholder: 'Kata sandi', value: password, onChange: setPassword, icon: 'lock', type: 'password', autoComplete: 'current-password', passwordField: true })}
+        {mode === 'register' && field({ label: 'Buat kata sandi', placeholder: 'Buat kata sandi (min. 6 karakter)', value: password, onChange: setPassword, icon: 'lock', type: 'password', autoComplete: 'new-password', passwordField: true })}
+        {mode === 'login' && <div className='seller-auth-options'>{otpLogin ? <button type='button' className='seller-auth-text-button' onClick={() => setOtpLogin(false)}>Masuk dengan kata sandi</button> : <span/>}<button type='button' className='seller-auth-text-button' onClick={() => onNavigate('/seller/forgot-password')}>Lupa kata sandi?</button></div>}
         <button type='submit' className='seller-auth-submit' disabled={loading}>{mode === 'login' ? otpLogin ? 'Kirim Kode OTP' : loading ? 'Memproses...' : 'Masuk' : mode === 'register' ? 'Daftar Sekarang' : 'Kirim Kode OTP'}</button>
       </form>
       {message && <p className='seller-auth-message' role='status'>{message}</p>}
       {mode !== 'forgot' && <>
         <div className='seller-auth-divider'><span>atau</span></div>
         <button type='button' className='seller-auth-google' onClick={handleGoogleOAuth} disabled={oauthLoading}><GoogleMark/> {mode === 'register' ? 'Daftar dengan Google' : 'Masuk dengan Google'}</button>
-        {mode === 'login' && <button type='button' className='seller-auth-whatsapp' onClick={() => { setOtpLogin(true); setMessage('Masukkan nomor WhatsApp untuk menerima kode masuk.'); }}><span>▣</span> Masuk dengan OTP WhatsApp</button>}}
+        {mode === 'login' && <button type='button' className='seller-auth-whatsapp' onClick={() => { setOtpLogin(true); setMessage('Masukkan nomor WhatsApp untuk menerima kode masuk.'); }}><span>▣</span> Masuk dengan OTP WhatsApp</button>}
       </>}
       <footer className='seller-auth-footer'>
         {mode === 'login' && <>Belum punya akun? <button type='button' onClick={() => onNavigate('/seller/register')}>Daftar sekarang</button></>}

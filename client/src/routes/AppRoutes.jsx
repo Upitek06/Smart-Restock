@@ -231,9 +231,15 @@ export default function AppRoutes() {
   if (path === appRoutes.buyerResetPassword) return <BuyerResetPasswordRoute onNavigate={navigate}/>;
 
   if (path === appRoutes.login) return <LoginRoute onNavigate={navigate}/>;
-  if (path === appRoutes.register) return <RegisterRoute onNavigate={navigate}/>;
-  if (path === appRoutes.forgotPassword) return <ForgotPasswordRoute onNavigate={navigate}/>;
-  if (path === appRoutes.resetPassword) return <ResetPasswordRoute onNavigate={navigate}/>;
+  if (path === appRoutes.register) return <RegisterRoute onNavigate={navigate} onRegister={async (input) => {
+    const response = await post('/auth/register', { ...input, role: 'TOKO' });
+    setUser(response.user);
+    setAuthenticated(true);
+    setUserRole('seller');
+    navigate(appRoutes.sellerDashboard, { replace: true });
+  }} onLogin={login} />;
+  if (path === appRoutes.forgotPassword) return <ForgotPasswordRoute onNavigate={navigate} onLogin={login} />;
+  if (path === appRoutes.resetPassword) return <ResetPasswordRoute onNavigate={navigate} />;
 
   if (path === appRoutes.factoryDashboard) return <FactoryDashboardPage onNavigate={navigate} onLogout={logout} user={user} />;
   if (path === appRoutes.factoryMap) return <FactoryMapPage onNavigate={navigate} onLogout={logout} user={user} />;
@@ -243,9 +249,9 @@ export default function AppRoutes() {
   if (path === appRoutes.factoryFeedback) return <FactoryFeedbackPage onNavigate={navigate} onLogout={logout} user={user} />;
   if (path === appRoutes.factoryReceiptReports) return <FactoryReceiptReportsPage onNavigate={navigate} onLogout={logout} user={user} />;
   if (path === appRoutes.sellerDashboard) return <SellerDashboardPage onNavigate={navigate} onLogout={logout} user={user} />;
-  if (path === appRoutes.sellerReceive) return <SellerReceivePage onNavigate={navigate} onLogout={logout} />;
-  if (path === appRoutes.sellerOrder) return <SellerOrderPage onNavigate={navigate} onLogout={logout} />;
-  if (path === appRoutes.sellerProfile) return <SellerProfilePage onNavigate={navigate} onLogout={logout} />;
+  if (path === appRoutes.sellerReceive) return <SellerReceivePage onNavigate={navigate} user={user} />;
+  if (path === appRoutes.sellerOrder) return <SellerOrderPage onNavigate={navigate} user={user} />;
+  if (path === appRoutes.sellerProfile) return <SellerProfilePage onNavigate={navigate} onLogout={logout} user={user} onUserUpdate={setUser} />;
 
   return <FactoryDashboardPage onNavigate={navigate} onLogout={logout} />;
 }

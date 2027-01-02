@@ -22,7 +22,9 @@ import { traceabilityRouter } from './routes/traceability.js';
 import { feedbackRouter } from './routes/feedback.js';
 import { createHub } from './services/sse.js';
 import { recalcStores } from './services/status.js';
+import { accountRouter } from './routes/account.js';
 import { buyerRouter } from './routes/buyer.js';
+import { restockRouter } from './routes/restock.js';
 import { productsRouter } from './routes/products.js';
 
 const DEFAULT_CLIENT_DIR = resolve(import.meta.dirname, '../../client/dist');
@@ -108,7 +110,9 @@ export function createApp({ clientDir = DEFAULT_CLIENT_DIR, ai = createAi() } = 
     }),
   );
   app.use('/api/auth', authRouter());
+  app.use('/api/account', accountRouter);
   app.use('/api/buyer', buyerRouter);
+  app.use('/api/restock-orders', restockRouter);
   app.use('/api/events', eventsRouter);
   app.use('/api/shipments', shipmentsRouter);
   app.use('/api/stores', storesRouter);

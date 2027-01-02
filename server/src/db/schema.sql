@@ -1,6 +1,9 @@
 CREATE TABLE stores (
   id          SERIAL PRIMARY KEY,
   name        TEXT NOT NULL,
+  address     TEXT NOT NULL DEFAULT '',
+  opening_hours TEXT NOT NULL DEFAULT '',
+  supplier    TEXT NOT NULL DEFAULT '',
   lat         DOUBLE PRECISION NOT NULL,
   lon         DOUBLE PRECISION NOT NULL,
   status_pin  TEXT NOT NULL DEFAULT 'HIJAU_AMAN' CHECK (status_pin IN
@@ -17,8 +20,14 @@ CREATE TABLE users (
   password_hash  TEXT NOT NULL,
   role           TEXT NOT NULL CHECK (role IN ('PABRIK','TOKO','PEMBELI')),
   store_id       INT REFERENCES stores(id),
+  full_name      TEXT NOT NULL DEFAULT '',
+  organization   TEXT NOT NULL DEFAULT '',
+  phone          TEXT,
+  address        TEXT NOT NULL DEFAULT '',
+  notification_preferences JSONB NOT NULL DEFAULT '{"fridge":true,"expiry":true,"nearby":false}'::jsonb,
   CHECK ((role = 'TOKO') = (store_id IS NOT NULL))
 );
+CREATE UNIQUE INDEX users_phone_unique ON users(phone) WHERE phone IS NOT NULL;
 
 CREATE TABLE buyer_profiles (
   user_id       INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -213,3 +222,32 @@ CREATE TABLE product_feedback (
 );
 CREATE INDEX product_feedback_recent ON product_feedback(created_at DESC);
 CREATE INDEX product_feedback_status ON product_feedback(status, created_at DESC);
+
+CREATE TABLE buyer_scans (
+  id          BIGSERIAL PRIMARY KEY,
+  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  batch_id    INT NOT NULL REFERENCES batches(id),
+  scanned_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX buyer_scans_recent ON buyer_scans(user_id, scanned_at DESC);
+
+CREATE TABLE buyer_messages (
+  id          BIGSERIAL PRIMARY KEY,
+  user_id     INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  message     TEXT NOT NULL,
+  reply       TEXT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX buyer_messages_recent ON buyer_messages(user_id, created_at);
+
+CREATE TABLE restock_orders (
+  id          BIGSERIAL PRIMARY KEY,
+  store_id    INT NOT NULL REFERENCES stores(id),
+  user_id     INT NOT NULL REFERENCES users(id),
+  items       JSONB NOT NULL,
+  total_crates INT NOT NULL CHECK (total_crates > 0),
+  status      TEXT NOT NULL DEFAULT 'REQUESTED' CHECK (status IN ('REQUESTED','APPROVED','REJECTED','SHIPPED','RECEIVED')),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX restock_orders_status ON restock_orders(status, created_at DESC);

@@ -4,7 +4,7 @@ import { requireAuth } from '../middleware/auth.js';
 
 export const productsRouter = Router();
 
-productsRouter.get('/', requireAuth('PABRIK'), async (req, res) => {
+productsRouter.get('/', requireAuth(), async (req, res) => {
   const { rows } = await pool.query(
     `SELECT id, sku, name, shelf_life_days
      FROM products ORDER BY name, id`,
