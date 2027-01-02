@@ -1,0 +1,44 @@
+﻿.buyer-public-qr-page { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: #f4f7f4; font-family: "DM Sans", sans-serif; }
+.buyer-public-qr-page.loading { background: #f4f7f4; }
+.qr-skeleton { width: 100%; max-width: 360px; height: 400px; background: linear-gradient(90deg, #e8ece8 25%, #f0f3f0 50%, #e8ece8 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 16px; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.buyer-public-qr-page.error { background: #f4f7f4; }
+.error-card { width: 100%; max-width: 360px; padding: 40px 24px; text-align: center; background: #fff; border-radius: 16px; box-shadow: 0 8px 24px #1a2e1f14; }
+.error-card svg { color: #d45c43; margin-bottom: 16px; }
+.error-card h1 { margin: 0 0 8px; font: 700 22px "Manrope", sans-serif; color: #1a2e1f; }
+.error-card p { margin: 0 0 24px; color: #6b786e; font-size: 14px; }
+.error-card button { padding: 12px 24px; border: 0; border-radius: 10px; background: #177b4f; color: #fff; font: 600 14px "DM Sans", sans-serif; cursor: pointer; }
+.error-card button:hover { background: #146b44; }
+
+.qr-card { width: 100%; max-width: 360px; padding: 24px; background: #fff; border-radius: 16px; box-shadow: 0 8px 24px #1a2e1f14; }
+.qr-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.qr-header > div { flex: 1; }
+.qr-header h1 { margin: 0 0 4px; font: 700 20px "Manrope", sans-serif; color: #1a2e1f; }
+.qr-header small { color: #7a867d; font-size: 12px; }
+.expired-badge { padding: 4px 10px; border-radius: 12px; background: #fff0e8; color: #c4573b; font: 600 11px "DM Sans", sans-serif; white-space: nowrap; }
+
+.qr-dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; padding: 16px; border-radius: 12px; background: #f5f7f5; }
+.date-item { display: grid; gap: 4px; text-align: center; }
+.date-label { color: #7a867d; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+.date-value { color: #28342c; font: 700 16px "Manrope", sans-serif; }
+.date-item.days-left[data-expired="true"] .date-value { color: #c4573b; }
+
+.qr-stores { margin-bottom: 20px; }
+.qr-stores h2 { margin: 0 0 12px; font: 700 14px "Manrope", sans-serif; color: #28342c; }
+.qr-stores ul { margin: 0; padding: 0 0 0 18px; list-style: none; display: grid; gap: 8px; }
+.qr-stores li { display: flex; align-items: center; gap: 8px; color: #46564b; font-size: 13px; }
+.qr-stores svg { color: #2b975e; flex-shrink: 0; }
+
+.qr-code-section { display: grid; place-items: center; gap: 10px; margin-bottom: 20px; }
+.qr-canvas { display: block; border-radius: 8px; box-shadow: 0 4px 12px #1a2e1f10; }
+.qr-caption { margin: 0; color: #7a867d; font-size: 11px; }
+
+.qr-footer { text-align: center; padding-top: 16px; border-top: 1px solid #e8ece8; }
+.qr-footer small { color: #829087; font-size: 11px; }
+
+@media (max-width: 480px) {
+  .buyer-public-qr-page { padding: 16px 12px; }
+  .qr-card { padding: 20px 16px; }
+  .qr-dates { grid-template-columns: 1fr; gap: 8px; text-align: left; }
+  .date-item { display: flex; align-items: center; justify-content: space-between; }
+}
