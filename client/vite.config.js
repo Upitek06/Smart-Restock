@@ -7,6 +7,8 @@ export default defineConfig({
     proxy: {
       '/api': 'http://127.0.0.1:3000',
     },
+    // SPA fallback: serve index.html for non-asset routes on refresh
+    historyApiFallback: true,
   },
   esbuild: {
     jsx: 'automatic',
