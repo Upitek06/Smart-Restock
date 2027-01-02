@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import LoginRoute from './LoginRoute.jsx';
 import RegisterRoute from './RegisterRoute.jsx';
 import ForgotPasswordRoute from './ForgotPasswordRoute.jsx';
@@ -21,6 +21,8 @@ import BuyerHelpRoute from './buyer/BuyerHelpRoute.jsx';
 import BuyerAboutRoute from './buyer/BuyerAboutRoute.jsx';
 import BuyerSecurityRoute from './buyer/BuyerSecurityRoute.jsx';
 import BuyerAssistantRoute from './buyer/BuyerAssistantRoute.jsx';
+import BuyerPublicQrRoute from './buyer/BuyerPublicQrRoute.jsx';
+import OAuthCallbackRoute from './OAuthCallbackRoute.jsx';
 import FactoryDashboardPage from '../pages/factory/FactoryDashboardPage.jsx';
 import FactoryMapPage from '../pages/factory/FactoryMapPage.jsx';
 import FactoryQrPage from '../pages/factory/FactoryQrPage.jsx';
@@ -62,9 +64,11 @@ export const appRoutes = {
   buyerAbout: '/buyer/about',
   buyerSecurity: '/buyer/security',
   buyerAssistant: '/buyer/assistant',
+  buyerPublicQr: '/qr/:token',
+  oauthCallback: '/oauth-callback',
 };
 const roleLoginRoutes = [appRoutes.factoryLogin, appRoutes.sellerLogin, appRoutes.buyerLogin];
-const publicRoutes = [appRoutes.login, ...roleLoginRoutes, appRoutes.register, appRoutes.forgotPassword, appRoutes.resetPassword, appRoutes.factoryRegister, appRoutes.factoryForgotPassword, appRoutes.factoryResetPassword, appRoutes.sellerRegister, appRoutes.sellerForgotPassword, appRoutes.buyerDashboard, appRoutes.buyerScan, appRoutes.buyerNearby, appRoutes.buyerSettings, appRoutes.buyerProfile, appRoutes.buyerNotifications, appRoutes.buyerHelp, appRoutes.buyerAbout, appRoutes.buyerSecurity, appRoutes.buyerAssistant];
+const publicRoutes = [appRoutes.login, ...roleLoginRoutes, appRoutes.register, appRoutes.forgotPassword, appRoutes.resetPassword, appRoutes.factoryRegister, appRoutes.factoryForgotPassword, appRoutes.factoryResetPassword, appRoutes.sellerRegister, appRoutes.sellerForgotPassword, appRoutes.buyerDashboard, appRoutes.buyerScan, appRoutes.buyerNearby, appRoutes.buyerSettings, appRoutes.buyerProfile, appRoutes.buyerNotifications, appRoutes.buyerHelp, appRoutes.buyerAbout, appRoutes.buyerSecurity, appRoutes.buyerAssistant, appRoutes.buyerPublicQr, appRoutes.oauthCallback];
 
 export default function AppRoutes() {
   const [path, setPath] = useState(() => window.location.pathname === '/' ? appRoutes.login : window.location.pathname);
@@ -127,6 +131,7 @@ export default function AppRoutes() {
   if (path === appRoutes.buyerAbout) return <BuyerAboutRoute onNavigate={navigate} />;
   if (path === appRoutes.buyerSecurity) return <BuyerSecurityRoute onNavigate={navigate} />;
   if (path === appRoutes.buyerAssistant) return <BuyerAssistantRoute onNavigate={navigate} />;
+  if (path.startsWith('/qr/')) return <BuyerPublicQrRoute onNavigate={navigate} />;
 
   if (path === appRoutes.factoryLogin) return <FactoryLoginRoute onNavigate={navigate} onLogin={(role) => { setAuthenticated(true); setUserRole(role); navigate(appRoutes.factoryDashboard); }} />;
   if (path === appRoutes.factoryRegister) return <FactoryRegisterRoute onNavigate={navigate}/>;
@@ -141,6 +146,7 @@ export default function AppRoutes() {
   if (path === appRoutes.register) return <RegisterRoute onNavigate={navigate}/>;
   if (path === appRoutes.forgotPassword) return <ForgotPasswordRoute onNavigate={navigate}/>;
   if (path === appRoutes.resetPassword) return <ResetPasswordRoute onNavigate={navigate}/>;
+  if (path === appRoutes.oauthCallback) return <OAuthCallbackRoute onNavigate={navigate}/>;
 
   if (path === appRoutes.factoryDashboard) return <FactoryDashboardPage onNavigate={navigate} onLogout={logout} />;
   if (path === appRoutes.factoryMap) return <FactoryMapPage onNavigate={navigate} onLogout={logout} />;
