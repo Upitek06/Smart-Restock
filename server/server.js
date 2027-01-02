@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './env.js';
 import cron from 'node-cron';
 import { createApp } from './src/app.js';
 import { pool } from './src/db/pool.js';

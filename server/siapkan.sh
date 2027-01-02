@@ -17,10 +17,10 @@ if [ "$(pg "SELECT 1 FROM pg_database WHERE datname='jalurstok'")" != "1" ]; the
   pg "CREATE DATABASE jalurstok OWNER jalurstok"
 fi
 
-if [ ! -f .env ]; then
+if [ ! -f ../.env ]; then
   rahasia=$(node -p 'require("crypto").randomBytes(32).toString("hex")')
-  sed "s/^SESSION_SECRET=.*/SESSION_SECRET=$rahasia/" .env.example > .env
-  echo "File .env dibuat."
+  sed "s/^SESSION_SECRET=.*/SESSION_SECRET=$rahasia/" .env.example > ../.env
+  echo "File .env dibuat di root repo."
 fi
 
 npm install --no-audit --no-fund
