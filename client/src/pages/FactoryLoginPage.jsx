@@ -23,9 +23,14 @@ export default function FactoryLoginPage({ onNavigate, onLogin }) {
   const [remember, setRemember] = useState(true);
   const [message, setMessage] = useState('');
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
-    onLogin('factory');
+    setMessage('');
+    try {
+      await onLogin({ email: identifier.trim(), password, role: 'PABRIK', remember_me: remember });
+    } catch (error) {
+      setMessage(error.message || 'Login gagal. Periksa email dan kata sandi.');
+    }
   }
 
   return <main className="factory-login-page">

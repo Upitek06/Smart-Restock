@@ -29,8 +29,10 @@ export function SellerIcon({ name, size = 14, ...props }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" {...props}>{paths[name]}</svg>;
 }
 
-export function SellerHeader({ onNavigate, date = 'Jumat, 25 Desember' }) {
-  return <header className="seller-header"><div className="seller-shop-icon"><SellerIcon name="shop" size={16}/></div><div className="seller-shop-title"><b>Warung Bu Sari</b><small>{date}</small></div><div className="seller-profile-wrap"><button className="seller-profile" onClick={() => onNavigate('/seller/profile')}><span className="seller-avatar">BS</span> Profil <span>⌄</span></button></div></header>;
+export function SellerHeader({ onNavigate, onLogout, user, date = 'Hari ini' }) {
+  const storeLabel = user?.store_name || user?.full_name || 'Toko Saya';
+  const initials = storeLabel.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+  return <header className="seller-header"><div className="seller-shop-icon"><SellerIcon name="shop" size={16}/></div><div className="seller-shop-title"><b>{storeLabel}</b><small>{date}</small></div><div className="seller-profile-wrap"><button className="seller-profile" onClick={() => onNavigate('/seller/profile')}><span className="seller-avatar">{initials || 'T'}</span> Profil <span>⌄</span></button>{onLogout&&<button type="button" className="seller-logout" onClick={onLogout}>Keluar</button>}</div></header>;
 }
 
 export function SellerBottomNav({ active, onNavigate }) {

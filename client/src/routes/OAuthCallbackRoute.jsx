@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useAuth } from '@clerk/clerk-react';
 
-export default function OAuthCallbackRoute({ onNavigate }) {
+export default function OAuthCallbackRoute({ onNavigate, onAuthenticated }) {
   const { getToken } = useAuth();
 
   useEffect(() => {
@@ -27,14 +27,15 @@ export default function OAuthCallbackRoute({ onNavigate }) {
           throw new Error(data.error?.message || 'OAuth login gagal');
         }
 
-        // Success - redirect based on user role
+        // Success - update auth state and redirect based on user role
+        onAuthenticated?.(data.user);
         const role = data.user?.role;
         if (role === 'PABRIK') {
-          onNavigate('/factory');
+          onNavigate('/factory', { replace: true });
         } else if (role === 'TOKO') {
-          onNavigate('/seller');
+          onNavigate('/seller', { replace: true });
         } else {
-          onNavigate('/buyer');
+          onNavigate('/buyer', { replace: true });
         }
       } catch (err) {
         console.error('OAuth callback error:', err);

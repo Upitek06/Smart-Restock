@@ -54,7 +54,7 @@ const copy = {
   reset: { title: 'Kata Sandi Baru', description: 'Masukkan kode verifikasi dan buat kata sandi baru.' },
 };
 
-export default function FactoryAuthPage({ mode, onNavigate }) {
+export default function FactoryAuthPage({ mode, onNavigate, onRegister }) {
   const [name, setName] = useState('');
   const [business, setBusiness] = useState('');
   const [identifier, setIdentifier] = useState('');
@@ -90,23 +90,27 @@ export default function FactoryAuthPage({ mode, onNavigate }) {
       setLoading(true);
       setMessage('');
       try {
-        const res = await fetch('/api/auth/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            email: identifier.trim().toLowerCase(),
-            password, 
-            name: name.trim(), 
-            shopName: business.trim(),
-            role: 'PABRIK'
-          }),
-          credentials: 'include'
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || 'Registrasi gagal');
-        onNavigate('/factory/dashboard');
+        const payload = {
+          email: identifier.trim().toLowerCase(),
+          password,
+          name: name.trim(),
+          business: business.trim(),
+        };
+        if (onRegister) {
+          await onRegister(payload);
+        } else {
+          const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...payload, shopName: business.trim(), role: 'PABRIK' }),
+            credentials: 'include',
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || 'Registrasi gagal');
+          onNavigate('/factory');
+        }
       } catch (err) {
-        setMessage(err.message);
+        setMessage(err.message || 'Registrasi gagal');
       } finally {
         setLoading(false);
       }

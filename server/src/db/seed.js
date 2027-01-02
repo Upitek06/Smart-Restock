@@ -22,7 +22,7 @@ export const TOKO = [
 export async function seed(db, { password, hari = hariIni() }) {
   if (!password || password.length < 8) throw new Error('SEED_PASSWORD minimal 8 karakter.');
 
-  await db.query(`TRUNCATE agent_actions_log, store_context_memory, redistributions, shipments,
+  await db.query(`TRUNCATE product_feedback, agent_actions_log, store_context_memory, redistributions, shipments,
     stock_events, store_inventory_batches, batches, products, users, stores RESTART IDENTITY CASCADE`);
 
   const hash = await bcrypt.hash(password, 10);
@@ -48,6 +48,7 @@ export async function seed(db, { password, hari = hariIni() }) {
   const batchLama = await buatBatch('SB-RIWAYAT', -30, -1, 5000);
 
   let idTokoF;
+  const usersByStore = {};
   for (const t of TOKO) {
     const storeId = await satu(`INSERT INTO stores(name, lat, lon) VALUES ($1, $2, $3) RETURNING id`, [
       `Toko ${t.kode}`, t.lat, t.lon,
@@ -57,6 +58,7 @@ export async function seed(db, { password, hari = hariIni() }) {
       `INSERT INTO users(email, password_hash, role, store_id) VALUES ($1, $2, 'TOKO', $3) RETURNING id`,
       [`toko.${t.kode.toLowerCase()}@demo.id`, hash, storeId],
     );
+    usersByStore[t.kode] = { storeId, userId };
 
     const b = batch[t.batch ?? 'SB-DEMO-02'];
     await db.query(`INSERT INTO store_inventory_batches(store_id, batch_id, qty_remaining) VALUES ($1, $2, $3)`, [
@@ -94,6 +96,38 @@ export async function seed(db, { password, hari = hariIni() }) {
     await db.query(`UPDATE stores SET status_pin = $2, burn_rate = $3, dos_days = $4 WHERE id = $1`, [
       storeId, s.status, s.laju.toFixed(2), s.dos === null ? null : s.dos.toFixed(2),
     ]);
+  }
+
+  const sampleFeedback = [
+    ['A', 'Susu pasteurisasi 250 ml', 'SB-DEMO-01', 5, 5, 5, 'FAST', 'Kemasan rapi dan suhu tetap dingin. Stok cepat habis di rak.', 'NEW'],
+    ['B', 'Susu pasteurisasi 250 ml', 'SB-DEMO-02', 3, 4, 4, 'NORMAL', 'Ada dua botol dengan dus penyok. Produk masih aman, mohon cek armada.', 'FOLLOW_UP'],
+    ['C', 'Susu pasteurisasi 250 ml', 'SB-DEMO-02', 5, 5, 4, 'FAST', 'Suhu terjaga saat diterima dan produk terjual stabil.', 'NEW'],
+    ['D', 'Susu pasteurisasi 250 ml', 'SB-DEMO-02', 4, 4, 5, 'NORMAL', 'Kualitas barang baik dan label batch terbaca jelas.', 'NEW'],
+  ];
+  for (const [storeCode, name, batchCode, packaging, temperature, freshness, speed, comment, status] of sampleFeedback) {
+    const account = usersByStore[storeCode];
+    await db.query(
+      `INSERT INTO product_feedback
+        (store_id, user_id, product_name, batch_code, packaging_rating, temperature_rating,
+         freshness_rating, sales_speed, comment, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [account.storeId, account.userId, name, batchCode, packaging, temperature, freshness, speed, comment, status],
+    );
+  }
+
+  const sampleReceipts = [
+    ['A', 45, 45, 0, null, null, 'NONE'],
+    ['B', 60, 58, 0, 'Surat jalan 60 dus, hasil pindai penerima 58 dus. Dua dus penyok saat turun dari armada.', 'Foto kerusakan dus terlampir (data contoh)', 'OPEN'],
+    ['C', 40, 40, 1, 'Satu dus bocor di bagian bawah; foto bukti terlampir.', 'Foto barang rusak terlampir (data contoh)', 'OPEN'],
+    ['D', 30, 30, 0, null, null, 'NONE'],
+  ];
+  for (const [storeCode, qty, receivedQty, damagedQty, note, evidence, reportStatus] of sampleReceipts) {
+    await db.query(
+      `INSERT INTO shipments
+        (batch_id, store_id, qty, status, received_qty, damaged_qty, receiver_note, evidence_ref, report_status, received_at)
+       VALUES ($1,$2,$3,'RECEIVED',$4,$5,$6,$7,$8,now() - interval '1 day')`,
+      [batch['SB-DEMO-02'].id, usersByStore[storeCode].storeId, qty, receivedQty, damagedQty, note, evidence, reportStatus],
+    );
   }
 
   // Satu kiriman yang belum diterima, untuk mencoba alur terima di Fase 3.

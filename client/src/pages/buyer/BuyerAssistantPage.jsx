@@ -5,10 +5,11 @@ import '../../assets/css/BuyerPages.css';
 const quickReplies = ['Warung tutup', 'Stok habis', 'Lupa mencatat'];
 const responseFor = message => {
   const normalized = message.toLowerCase();
-  if (normalized.includes('tutup')) return 'Terima kasih sudah memberi tahu. Kami tandai warung tutup sementara dan sesuaikan pengingat restok.';
-  if (normalized.includes('habis')) return 'Siap, stok akan kami perbarui. Kamu bisa membuat pesanan restok lewat supplier kapan saja.';
-  if (normalized.includes('lupa')) return 'Tidak apa-apa, Bu Sari. Silakan catat penjualan terakhir sekarang agar stok tercatat kembali.';
-  return 'Terima kasih, Bu Sari. Pesanmu sudah diteruskan ke asisten pabrik untuk ditindaklanjuti.';
+  if (normalized.includes('tutup')) return 'Informasi jam buka belum dapat dikirim dari halaman ini. Gunakan menu Warung Segar untuk melihat status yang tersedia.';
+  if (normalized.includes('habis')) return 'Saya belum dapat mengubah stok toko. Coba pindai QR produk atau hubungi warung secara langsung.';
+  if (normalized.includes('lupa')) return 'Riwayat botol yang sudah dipindai tersimpan di menu Kulkas & Riwayat.';
+  if (normalized.includes('qr') || normalized.includes('pindai')) return 'Buka menu Pindai QR, arahkan kamera ke kode botol, lalu tambahkan hasil verifikasi ke kulkas.';
+  return 'Saya bisa membantu soal pindai QR, kulkas, dan warung sekitar. Pesan ini hanya diproses di halaman bantuan dan tidak dikirim ke pabrik.';
 };
 
 export default function BuyerAssistantPage({ onNavigate }) {
@@ -22,13 +23,13 @@ export default function BuyerAssistantPage({ onNavigate }) {
   }
 
   return <main className="buyer-page buyer-chat-page">
-    <header className="buyer-chat-header"><span className="assistant-avatar"><BuyerIcon name="assistant" size={15}/><i/></span><div><h1>Pesan dari pabrik</h1><small>Asisten otomatis aktif</small></div><button onClick={() => onNavigate('/buyer')}><BuyerIcon name="back" size={11}/> Kembali</button></header>
+    <header className="buyer-chat-header"><span className="assistant-avatar"><BuyerIcon name="assistant" size={15}/><i/></span><div><h1>Panduan Pembeli</h1><small>Bantuan singkat di halaman ini</small></div><button onClick={() => onNavigate('/buyer')}><BuyerIcon name="back" size={11}/> Kembali</button></header>
     <div className="chat-day-separator"><span>Hari ini</span></div>
     <section className="chat-thread" aria-live="polite">
-      <article className="assistant-message"><b><BuyerIcon name="spark" size={10}/> Asisten Pabrik</b><p>Bu Sari, penjualan belum tercatat sejak Rabu. Apakah warung tutup atau ada kendala?</p><small>Dibuat otomatis oleh asisten, 06:30</small></article>
-      {messages.map(message => message.author === 'user' ? <div className="user-message" key={message.id}>{message.text}</div> : <article className="assistant-message follow-up" key={message.id}><b><BuyerIcon name="spark" size={10}/> Asisten Pabrik</b><p>{message.text}</p><small>Baru saja</small></article>)}
+      <article className="assistant-message"><b><BuyerIcon name="spark" size={10}/> Panduan SegarTrack</b><p>Tanyakan tentang pemindaian QR, penyimpanan botol, atau warung sekitar.</p><small>Jawaban tidak mengubah data akun atau stok.</small></article>
+      {messages.map(message => message.author === 'user' ? <div className="user-message" key={message.id}>{message.text}</div> : <article className="assistant-message follow-up" key={message.id}><b><BuyerIcon name="spark" size={10}/> Panduan SegarTrack</b><p>{message.text}</p><small>Jawaban panduan</small></article>)}
     </section>
     <div className="quick-replies"><span>Pilih balasan cepat</span><div>{quickReplies.map(reply => <button key={reply} onClick={() => sendMessage(reply)}>{reply}</button>)}</div></div>
-    <form className="buyer-chat-composer" onSubmit={event => { event.preventDefault(); sendMessage(draft); }}><input aria-label="Tulis balasan" placeholder="Tulis balasan biasa saja" value={draft} onChange={event => setDraft(event.target.value)}/><button type="submit" disabled={!draft.trim()}>Kirim <BuyerIcon name="send" size={10}/></button></form>
+    <form className="buyer-chat-composer" onSubmit={event => { event.preventDefault(); sendMessage(draft); }}><input aria-label="Tulis pertanyaan" placeholder="Tulis pertanyaan" value={draft} onChange={event => setDraft(event.target.value)}/><button type="submit" disabled={!draft.trim()}>Tanya <BuyerIcon name="send" size={10}/></button></form>
   </main>;
 }

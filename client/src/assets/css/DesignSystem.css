@@ -1,0 +1,1504 @@
+/* Smart Restock visual system: a practical ledger palette for food inventory. */
+:root {
+  --restock-ink: #14271f;
+  --restock-green: #2d704a;
+  --restock-citrus: #d7e86b;
+  --restock-paper: #f2f4eb;
+  --restock-surface: #fffef9;
+  --restock-alert: #ad493b;
+  --restock-line: color-mix(in srgb, var(--restock-ink) 13%, var(--restock-surface));
+  --restock-muted: color-mix(in srgb, var(--restock-ink) 57%, var(--restock-surface));
+  --restock-soft: color-mix(in srgb, var(--restock-green) 9%, var(--restock-surface));
+  --restock-shadow: 0 8px 24px color-mix(in srgb, var(--restock-ink) 9%, transparent);
+}
+
+body {
+  color: var(--restock-ink);
+  background: var(--restock-paper);
+}
+
+:is(
+  .role-select-page,
+  .onboarding-page,
+  .auth-page,
+  .buyer-auth-page,
+  .seller-auth-page,
+  .factory-login-page,
+  .factory-auth-page,
+  .seller-receive-closed,
+  .factory-app,
+  .map-app,
+  .qr-app,
+  .schedule-app,
+  .history-app,
+  .feedback-app,
+  .receipt-reports-app,
+  .seller-page,
+  .buyer-page,
+  .buyer-app-page
+) {
+  color: var(--restock-ink) !important;
+  background: var(--restock-paper) !important;
+}
+
+:is(.role-select-page, .onboarding-page, .auth-page, .buyer-auth-page, .seller-auth-page, .factory-login-page, .factory-auth-page) {
+  background-image:
+    radial-gradient(ellipse at 88% 4%, color-mix(in srgb, var(--restock-citrus) 22%, transparent), transparent 37%),
+    linear-gradient(145deg, var(--restock-paper), color-mix(in srgb, var(--restock-paper) 75%, var(--restock-green))) !important;
+}
+
+/* Consistent paper surfaces keep the existing page hierarchy easy to scan. */
+:is(
+  .role-select-shell,
+  .onboarding-shell,
+  .onboarding-panel,
+  .auth-card,
+  .auth-form-card,
+  .buyer-auth-card,
+  .buyer-auth-panel,
+  .factory-login-card,
+  .factory-auth-card,
+  .seller-auth-screen,
+  .seller-inventory-card,
+  .seller-batch-section,
+  .supplier-order-card,
+  .order-items-section,
+  .seller-feedback-card,
+  .seller-owner-card,
+  .seller-shop-info-card,
+  .seller-profile-settings,
+  .seller-edit-dialog,
+  .metric-card,
+  .panel,
+  .history-metric,
+  .history-feed,
+  .history-detail,
+  .schedule-wave-panel,
+  .schedule-kpi-panel,
+  .schedule-list-panel,
+  .schedule-detail-panel,
+  .feedback-list-panel,
+  .feedback-detail-panel,
+  .feedback-metric,
+  .feedback-metrics article,
+  .receipt-report-list-panel,
+  .receipt-report-metrics article,
+  .receipt-report-detail,
+  .receipt-note-card,
+  .qr-panel,
+  .qr-preview-panel,
+  .hero-qr-card,
+  .buyer-fridge-page .fridge-summary-card,
+  .fridge-side-card,
+  .settings-overview-card,
+  .settings-quick-card,
+  .settings-device-card,
+  .freshness-card,
+  .account-content,
+  .account-detail-card,
+  .buyer-chat-page .assistant-message,
+  .buyer-chat-page .chat-day-separator span
+) {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+  box-shadow: var(--restock-shadow) !important;
+}
+
+:is(
+  .role-select-copy h1,
+  .onboarding-content h1,
+  .auth-heading h1,
+  .buyer-auth-heading h1,
+  .factory-login-intro h1,
+  .factory-auth-page h1,
+  .seller-auth-heading h1,
+  .dash-heading h1,
+  .history-heading h1,
+  .schedule-heading h1,
+  .feedback-heading h1,
+  .receipt-report-heading h1,
+  .qr-heading h1,
+  .map-topbar h1,
+  .seller-section-heading h2,
+  .seller-profile-title,
+  .seller-edit-dialog > header h2,
+  .order-section-title h2,
+  .panel-heading h2,
+  .schedule-list-heading h2,
+  .wave-title h2,
+  .freshness-heading h1,
+  .nearby-heading h2,
+  .buyer-desktop-topbar h1
+) {
+  color: var(--restock-ink) !important;
+}
+
+:is(
+  .role-select-copy p,
+  .role-select-footer,
+  .onboarding-description,
+  .auth-heading p,
+  .buyer-auth-description,
+  .seller-auth-heading p,
+  .dash-heading p,
+  .panel-heading p,
+  .history-heading p,
+  .schedule-heading p,
+  .feedback-heading p,
+  .receipt-report-heading p,
+  .qr-heading p,
+  .seller-sales-note,
+  .account-subtitle,
+  .freshness-heading p
+) {
+  color: var(--restock-muted) !important;
+}
+
+:is(.role-select-brand-mark, .onboarding-brand-mark, .buyer-app-mark, .seller-shop-icon, .receive-qr-icon, .qr-panel-icon, .assistant-avatar, .freshness-icon) {
+  border-color: color-mix(in srgb, var(--restock-green) 22%, var(--restock-surface)) !important;
+  background-color: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+:is(.role-select-eyebrow, .onboarding-eyebrow, .auth-brand, .buyer-auth-brand, .seller-auth-shop-label, .factory-login-brand) {
+  color: var(--restock-green) !important;
+}
+
+/* Controls share the same ink, field edge, and unmistakable focus treatment. */
+:is(input, select, textarea) {
+  border-color: var(--restock-line);
+  color: var(--restock-ink);
+}
+
+:is(input, select, textarea)::placeholder {
+  color: var(--restock-muted);
+  opacity: .78;
+}
+
+:is(input, select, textarea):focus-visible,
+:is(button, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--restock-green);
+  outline-offset: 2px;
+}
+
+:is(
+  .auth-field input,
+  .buyer-auth-field-group input,
+  .seller-auth-field input,
+  .factory-input-wrap input,
+  .profile-form input,
+  .password-change input,
+  .seller-feedback-card select,
+  .seller-feedback-card textarea,
+  .qr-field input,
+  .qr-field select,
+  .amount-input,
+  .code-input,
+  .history-search,
+  .feedback-search,
+  .receipt-report-search,
+  .map-search,
+  .buyer-chat-composer input
+) {
+  border-color: var(--restock-line) !important;
+  background-color: color-mix(in srgb, var(--restock-paper) 54%, var(--restock-surface)) !important;
+  color: var(--restock-ink) !important;
+}
+
+:is(.auth-field input, .buyer-auth-field-group input, .seller-auth-field input, .factory-input-wrap input, .profile-form input, .password-change input, .seller-feedback-card select, .seller-feedback-card textarea, .qr-field input, .qr-field select, .amount-input, .code-input, .history-search, .feedback-search, .receipt-report-search, .map-search, .buyer-chat-composer input):focus,
+:is(.auth-field input, .buyer-auth-field-group input, .seller-auth-field input, .factory-input-wrap input, .profile-form input, .password-change input, .seller-feedback-card select, .seller-feedback-card textarea, .qr-field input, .qr-field select, .amount-input, .code-input, .history-search, .feedback-search, .receipt-report-search, .map-search, .buyer-chat-composer input):focus-within {
+  border-color: var(--restock-green) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--restock-green) 17%, transparent) !important;
+}
+
+:is(.auth-message, .buyer-auth-message, .seller-auth-message, .factory-login-message, .factory-auth-page .auth-message) {
+  border-color: color-mix(in srgb, var(--restock-green) 20%, var(--restock-surface)) !important;
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+:is(.auth-message.error, .buyer-auth-message.error, .seller-auth-message.error, .factory-login-message.error, .auth-message.alert, .buyer-auth-notice.error) {
+  border-color: color-mix(in srgb, var(--restock-alert) 20%, var(--restock-surface)) !important;
+  background: color-mix(in srgb, var(--restock-alert) 10%, var(--restock-surface)) !important;
+  color: var(--restock-alert) !important;
+}
+
+/* Primary actions use field green; citrus is reserved for selected states. */
+:is(
+  .auth-submit,
+  .buyer-auth-submit,
+  .seller-auth-submit,
+  .factory-login-submit,
+  .factory-auth-submit,
+  .onboarding-primary,
+  .onboarding-role-submit,
+  .quick-sell-button,
+  .send-order-button,
+  .save-stock-button,
+  .qr-primary-button,
+  .preview-footer button,
+  .schedule-create,
+  .history-action,
+  .feedback-dark-action,
+  .receipt-approve-button,
+  .schedule-route-button,
+  .map-detail-card .schedule-route-button,
+  .buyer-chat-composer button,
+  .buyer-hero > button
+) {
+  border-color: var(--restock-ink) !important;
+  background: var(--restock-ink) !important;
+  color: var(--restock-surface) !important;
+}
+
+:is(
+  .auth-submit:hover,
+  .buyer-auth-submit:hover,
+  .seller-auth-submit:hover,
+  .factory-login-submit:hover,
+  .factory-auth-submit:hover,
+  .onboarding-primary:hover,
+  .onboarding-role-submit:hover,
+  .quick-sell-button:hover,
+  .send-order-button:hover:not(:disabled),
+  .save-stock-button:hover,
+  .qr-primary-button:hover:not(:disabled),
+  .preview-footer button:hover,
+  .schedule-create:hover,
+  .history-action:hover,
+  .feedback-dark-action:hover,
+  .receipt-approve-button:hover,
+  .schedule-route-button:hover,
+  .buyer-chat-composer button:hover:not(:disabled),
+  .buyer-hero > button:hover
+) {
+  background: var(--restock-green) !important;
+}
+
+:is(
+  .role-select-card,
+  .onboarding-option,
+  .seller-product-tabs button,
+  .seller-utility-buttons button,
+  .date-button,
+  .dark-button,
+  .filter-pill,
+  .history-filters button,
+  .schedule-filter button,
+  .feedback-filter-pills button,
+  .receipt-report-filters button,
+  .qr-secondary-button,
+  .map-filter,
+  .map-filter-list,
+  .qr-heading-actions button,
+  .buyer-summary-grid > button,
+  .history-row,
+  .nearby-store,
+  .settings-profile,
+  .settings-row,
+  .account-detail-row,
+  .help-topic,
+  .quick-replies button,
+  .home-section-title > button,
+  .buyer-chat-header > button,
+  .receive-close,
+  .row-action,
+  .history-range,
+  .history-secure,
+  .schedule-date,
+  .map-search,
+  .map-control-stack,
+  .map-legend,
+  .history-count,
+  .batch-row,
+  .wave-card,
+  .receipt-report-row,
+  .feedback-item,
+  .route-card,
+  .route-stop
+) {
+  border-color: var(--restock-line) !important;
+}
+
+:is(.role-select-card, .onboarding-option, .seller-product-tabs button, .seller-utility-buttons button, .date-button, .dark-button, .filter-pill, .history-filters button, .schedule-filter button, .feedback-filter-pills button, .receipt-report-filters button, .qr-secondary-button, .map-filter, .buyer-summary-grid > button, .history-row, .nearby-store, .settings-profile, .settings-row, .account-detail-row, .help-topic, .quick-replies button, .home-section-title > button, .buyer-chat-header > button, .receive-close, .row-action, .history-range, .history-secure, .schedule-date) {
+  background-color: var(--restock-surface) !important;
+  color: var(--restock-ink) !important;
+}
+
+:is(
+  .role-select-card:hover,
+  .role-select-card:focus-visible,
+  .onboarding-option:hover,
+  .onboarding-option.selected,
+  .seller-product-tabs button.selected,
+  .filter-pill.active,
+  .history-filters button.active,
+  .schedule-filter button.active,
+  .feedback-filter-pills button.active,
+  .receipt-report-filters button.active,
+  .map-filter.active,
+  .buyer-desktop-sidebar nav button.active,
+  .buyer-bottom-nav button.active,
+  .seller-bottom-nav button.active,
+  .mobile-factory-nav button.active,
+  .history-mobile-nav button.active,
+  .feedback-mobile-nav button.active,
+  .receipt-mobile-nav button.active
+) {
+  border-color: var(--restock-green) !important;
+  background: color-mix(in srgb, var(--restock-citrus) 58%, var(--restock-surface)) !important;
+  color: var(--restock-ink) !important;
+}
+
+/* Buyer views */
+:is(.buyer-desktop-sidebar, .buyer-bottom-nav, .buyer-desktop-topbar, .buyer-home-section:not(.stock-section), .stock-section, .map-store-sheet, .scan-controls, .buyer-account-content) {
+  border-color: var(--restock-line) !important;
+  background-color: var(--restock-surface) !important;
+}
+
+.buyer-desktop-content {
+  background: var(--restock-paper) !important;
+}
+
+.buyer-desktop-brand > span,
+.buyer-desktop-user > span,
+.settings-profile > span {
+  background: var(--restock-green) !important;
+  color: var(--restock-surface) !important;
+}
+
+.buyer-hero {
+  border-color: transparent !important;
+  background: linear-gradient(132deg, var(--restock-ink), color-mix(in srgb, var(--restock-green) 84%, var(--restock-ink))) !important;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--restock-ink) 18%, transparent) !important;
+}
+
+.hero-tag {
+  border-color: color-mix(in srgb, var(--restock-citrus) 45%, transparent) !important;
+  color: var(--restock-citrus) !important;
+}
+
+.buyer-hero h1,
+.buyer-hero p {
+  color: var(--restock-surface) !important;
+}
+
+.buyer-hero > button {
+  background: var(--restock-citrus) !important;
+  color: var(--restock-ink) !important;
+}
+
+.hero-qr-card {
+  border-color: color-mix(in srgb, var(--restock-citrus) 35%, var(--restock-ink)) !important;
+  background: color-mix(in srgb, var(--restock-ink) 88%, var(--restock-green)) !important;
+  color: var(--restock-surface) !important;
+}
+
+.hero-qr-card > b {
+  background: color-mix(in srgb, var(--restock-surface) 10%, var(--restock-ink)) !important;
+  color: var(--restock-citrus) !important;
+}
+
+.hero-qr-card > button {
+  background: var(--restock-citrus) !important;
+  color: var(--restock-ink) !important;
+}
+
+.buyer-freezer-card {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-soft) !important;
+  color: var(--restock-ink) !important;
+}
+
+.buyer-freezer-card > i {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+  color: var(--restock-green) !important;
+}
+
+.buyer-freezer-card > div {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+}
+
+.buyer-freezer-card > div small {
+  color: var(--restock-muted) !important;
+}
+
+.buyer-freezer-card > div strong,
+.buyer-freezer-card > em {
+  color: var(--restock-green) !important;
+}
+
+.buyer-freezer-card > em {
+  border-color: color-mix(in srgb, var(--restock-green) 22%, var(--restock-surface)) !important;
+  background: var(--restock-surface) !important;
+}
+
+:is(.summary-icon.green, .history-icon.green, .setting-icon, .account-detail-icon, .fridge-bottle-icon, .fridge-summary-card > span) {
+  background-color: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+:is(.summary-icon.orange, .history-icon.orange, .setting-icon.spark, .account-detail-icon.tone-1, .account-detail-icon.tone-2) {
+  background-color: color-mix(in srgb, var(--restock-citrus) 34%, var(--restock-surface)) !important;
+  color: color-mix(in srgb, var(--restock-alert) 72%, var(--restock-ink)) !important;
+}
+
+:is(.history-row, .settings-row, .account-detail-row, .notification-row, .help-topic, .nearby-store, .manufacturer-card, .buyer-batch-info > div, .fridge-bottle-card, .fridge-summary-card, .fridge-side-card, .fridge-progress, .buyer-tip, .freshness-card) {
+  border-color: var(--restock-line) !important;
+  background-color: var(--restock-surface) !important;
+}
+
+:is(.history-row > div b, .buyer-summary-grid b, .stock-row b, .settings-profile b, .settings-row b, .account-detail-row b, .notification-row b, .help-topic b, .nearby-copy b, .manufacturer-card > div b, .fridge-bottle-card b, .fridge-side-card h2, .buyer-freezer-card > b) {
+  color: var(--restock-ink) !important;
+}
+
+:is(.history-row > div small, .buyer-summary-grid em, .stock-row small, .settings-profile small, .settings-row small, .account-detail-row small, .notification-row small, .help-topic small, .nearby-copy small, .manufacturer-card > div small, .fridge-bottle-card small, .fridge-side-card p, .buyer-tip small) {
+  color: var(--restock-muted) !important;
+}
+
+.stock-row > i,
+.freshness-icon,
+.verified-pill i {
+  background: var(--restock-green) !important;
+}
+
+:is(.buyer-summary-grid > button > small, .stock-row em, .fresh-badge, .official-pill, .recommendation, .buyer-batch-info b, .freshness-expiry > div strong, .account-identity em) {
+  color: var(--restock-green) !important;
+}
+
+:is(.fresh-badge, .official-pill, .recommendation, .account-identity em, .freshness-expiry, .buyer-batch-info > div, .user-message, .history-detail-stats > span, .help-answer, .about-feedback) {
+  background-color: var(--restock-soft) !important;
+}
+
+:is(.soon-badge, .days-left, .fridge-bottle-status.soon) {
+  border-color: color-mix(in srgb, var(--restock-citrus) 45%, var(--restock-line)) !important;
+  background: color-mix(in srgb, var(--restock-citrus) 35%, var(--restock-surface)) !important;
+  color: color-mix(in srgb, var(--restock-ink) 78%, var(--restock-green)) !important;
+}
+
+:is(.logout-button, .seller-profile-logout, .seller-logout) {
+  border-color: color-mix(in srgb, var(--restock-alert) 25%, var(--restock-surface)) !important;
+  background: color-mix(in srgb, var(--restock-alert) 8%, var(--restock-surface)) !important;
+  color: var(--restock-alert) !important;
+}
+
+.buyer-bottom-nav,
+.mobile-factory-nav,
+.seller-bottom-nav,
+.history-mobile-nav,
+.feedback-mobile-nav,
+.receipt-mobile-nav {
+  border-color: var(--restock-line) !important;
+  background-color: color-mix(in srgb, var(--restock-surface) 94%, transparent) !important;
+  box-shadow: var(--restock-shadow) !important;
+}
+
+.buyer-chat-page .assistant-message > b,
+.assistant-avatar,
+.buyer-chat-composer button {
+  color: var(--restock-green) !important;
+}
+
+:is(.settings-overview-stat, .settings-overview-user, .settings-quick-card > button, .settings-device-card > button, .fridge-bottle-detail, .fridge-bottle-list, .fridge-completed > div, .assistant-message, .quick-replies button) {
+  border-color: var(--restock-line) !important;
+  background-color: var(--restock-surface) !important;
+}
+
+:is(.settings-overview-stat small, .settings-overview-user small, .settings-device-card > button span, .fridge-bottle-detail small, .fridge-completed > div small) {
+  color: var(--restock-muted) !important;
+}
+
+:is(.settings-overview-stat b, .settings-overview-user b, .settings-device-card > button b, .fridge-bottle-detail b, .fridge-completed > div b) {
+  color: var(--restock-ink) !important;
+}
+
+.settings-overview-stat.favorite,
+.fridge-progress {
+  background: var(--restock-soft) !important;
+}
+
+.fridge-progress i {
+  background: var(--restock-green) !important;
+}
+
+.fridge-bottle-status,
+.fridge-bottle-status.fresh {
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+.fridge-bottle-status.soon,
+.fridge-bottle-status.expired {
+  background: color-mix(in srgb, var(--restock-alert) 11%, var(--restock-surface)) !important;
+  color: var(--restock-alert) !important;
+}
+
+.buyer-chat-page .user-message {
+  color: var(--restock-ink) !important;
+}
+
+.buyer-chat-page .chat-day-separator span,
+.buyer-chat-composer input {
+  border-color: var(--restock-line) !important;
+}
+
+.scan-page {
+  background: var(--restock-ink) !important;
+  color: var(--restock-surface) !important;
+}
+
+.scan-corners i,
+.corner {
+  border-color: var(--restock-citrus) !important;
+}
+
+.scan-beam {
+  border-color: var(--restock-citrus) !important;
+  background-color: var(--restock-citrus) !important;
+}
+
+.scan-controls {
+  color: var(--restock-ink) !important;
+}
+
+.manual-scan {
+  border-color: color-mix(in srgb, var(--restock-green) 26%, var(--restock-surface)) !important;
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+.nearby-map {
+  background-color: color-mix(in srgb, var(--restock-green) 11%, var(--restock-paper)) !important;
+}
+
+.map-store-cards > div {
+  background: var(--restock-soft) !important;
+}
+
+.map-marker:not(.orange) {
+  background: var(--restock-green) !important;
+}
+
+.map-user-pin {
+  background: var(--restock-ink) !important;
+}
+
+.buyer-page .freshness-expiry {
+  background-color: var(--restock-soft) !important;
+}
+
+.buyer-page .freshness-heading h1,
+.buyer-page .nearby-heading h2,
+.buyer-page .nearby-copy b,
+.buyer-page .manufacturer-card > div b {
+  color: var(--restock-ink) !important;
+}
+
+.buyer-page .distance-pill {
+  border-color: color-mix(in srgb, var(--restock-green) 24%, var(--restock-surface)) !important;
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+/* Seller views */
+.seller-header,
+.receive-header {
+  border-color: var(--restock-line) !important;
+}
+
+.seller-profile-topbar > span,
+.seller-profile-setting,
+.seller-profile-back,
+.seller-edit-button,
+.seller-edit-actions button {
+  border-color: var(--restock-line) !important;
+  color: var(--restock-ink) !important;
+}
+
+.seller-profile-setting,
+.seller-profile-back,
+.seller-edit-button,
+.seller-edit-actions button {
+  background: var(--restock-surface) !important;
+}
+
+.seller-profile-setting {
+  border-bottom-color: var(--restock-line) !important;
+}
+
+.seller-profile-setting:hover,
+.seller-edit-dialog > header button {
+  background: var(--restock-soft) !important;
+}
+
+.seller-owner-avatar {
+  background: var(--restock-green) !important;
+  color: var(--restock-surface) !important;
+}
+
+.seller-owner-badge,
+.seller-shop-info-card > header > span {
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+.seller-setting-icon {
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+.seller-edit-dialog {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+  box-shadow: 0 18px 55px color-mix(in srgb, var(--restock-ink) 22%, transparent) !important;
+}
+
+.seller-edit-field {
+  color: var(--restock-muted) !important;
+}
+
+.seller-edit-actions button:last-child {
+  border-color: var(--restock-ink) !important;
+  background: var(--restock-ink) !important;
+  color: var(--restock-surface) !important;
+}
+
+:is(.seller-shop-title b, .seller-section-heading h2, .order-section-title h2, .seller-batch-row > strong, .inventory-number strong) {
+  color: var(--restock-ink) !important;
+}
+
+:is(.seller-shop-title small, .inventory-title, .seller-sales-note, .batch-data > small, .order-item-copy > small, .crate-unit) {
+  color: var(--restock-muted) !important;
+}
+
+:is(.inventory-pill, .seller-product-tabs button.selected, .seller-section-heading > span, .order-section-title > span, .detected-badge, .detected-date) {
+  border-color: color-mix(in srgb, var(--restock-green) 22%, var(--restock-surface)) !important;
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+:is(.seller-stock-stats > div, .seller-batch-row, .batch-date, .delivery-estimate, .order-stepper, .quantity-stepper, .order-stepper button, .quantity-stepper button, .show-more-batches, .seller-profile-menu button) {
+  border-color: var(--restock-line) !important;
+  background-color: color-mix(in srgb, var(--restock-paper) 60%, var(--restock-surface)) !important;
+  color: var(--restock-ink) !important;
+}
+
+:is(.seller-stock-stats .stock-safe b, .batch-dot.green, .order-stock-state, .detected-badge i, .seller-feedback-card .feedback-reviewed-note) {
+  color: var(--restock-green) !important;
+}
+
+.seller-stock-stats .stock-priority b,
+.seller-batch-row.priority .batch-date,
+.restock-badge,
+.order-stock-state.low {
+  color: var(--restock-alert) !important;
+}
+
+.seller-batch-row.priority .batch-date,
+.restock-badge {
+  background: color-mix(in srgb, var(--restock-alert) 10%, var(--restock-surface)) !important;
+}
+
+.quick-sell-button .quick-sell-icon,
+.send-order-button .send-play,
+.save-stock-button .save-icon {
+  background: color-mix(in srgb, var(--restock-citrus) 22%, transparent) !important;
+  color: var(--restock-citrus) !important;
+}
+
+.scanner-view {
+  background: radial-gradient(ellipse at 48% 45%, color-mix(in srgb, var(--restock-green) 68%, var(--restock-ink)), var(--restock-ink) 75%) !important;
+}
+
+.scan-frame {
+  border-color: var(--restock-citrus) !important;
+  box-shadow: 0 0 0 150px color-mix(in srgb, var(--restock-ink) 76%, transparent), 0 0 45px color-mix(in srgb, var(--restock-citrus) 18%, transparent) !important;
+}
+
+.receive-sheet {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+  box-shadow: var(--restock-shadow) !important;
+}
+
+/* Factory views */
+.factory-app,
+.factory-app.history-app {
+  background: var(--restock-paper) !important;
+}
+
+.dash-topbar {
+  border-color: var(--restock-line) !important;
+}
+
+.dash-brand,
+.metric-main > strong:first-child,
+.metric-main .warehouse-amount,
+.store-table td:first-child b,
+.batch-row > div b,
+.history-metric strong,
+.history-detail-head > div > b,
+.schedule-heading h1,
+.qr-panel-heading h2 {
+  color: var(--restock-ink) !important;
+}
+
+.dash-brand-mark {
+  background: var(--restock-ink) !important;
+  color: var(--restock-citrus) !important;
+}
+
+.role-tag {
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+.dash-nav {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+}
+
+.dash-nav-item.selected {
+  background: var(--restock-ink) !important;
+  color: var(--restock-surface) !important;
+}
+
+:is(.circle-action, .avatar, .date-button, .row-action, .history-range, .history-secure, .schedule-date, .qr-heading-actions button, .qr-location-button, .feedback-review-button, .receipt-detail-actions button, .map-control-stack) {
+  border-color: var(--restock-line) !important;
+}
+
+.avatar {
+  background: var(--restock-green) !important;
+  color: var(--restock-surface) !important;
+}
+
+.priority-card {
+  border-color: transparent !important;
+  background: linear-gradient(135deg, var(--restock-ink), color-mix(in srgb, var(--restock-green) 74%, var(--restock-ink))) !important;
+}
+
+.priority-card > button {
+  background: var(--restock-citrus) !important;
+  color: var(--restock-ink) !important;
+}
+
+.stock-meter i:first-child,
+.route-hot,
+.pin-critical,
+.map-pin.pin-critical {
+  background: var(--restock-alert) !important;
+  stroke: var(--restock-alert) !important;
+  fill: var(--restock-alert) !important;
+}
+
+.stock-meter i:nth-child(2),
+.route-warm,
+.pin-warning,
+.map-pin.pin-warning {
+  background: color-mix(in srgb, var(--restock-citrus) 65%, var(--restock-ink)) !important;
+  stroke: color-mix(in srgb, var(--restock-citrus) 65%, var(--restock-ink)) !important;
+  fill: color-mix(in srgb, var(--restock-citrus) 65%, var(--restock-ink)) !important;
+}
+
+.stock-meter i:last-child,
+.pin-safe,
+.map-pin.pin-safe {
+  background: var(--restock-green) !important;
+  stroke: var(--restock-green) !important;
+  fill: var(--restock-green) !important;
+}
+
+.legend-grid > div,
+.batch-row,
+.history-detail-stats > span,
+.wave-stats > span,
+.history-note,
+.schedule-kpi-panel,
+.schedule-summary .wave-card,
+.receipt-report-row,
+.feedback-item {
+  background-color: color-mix(in srgb, var(--restock-paper) 58%, var(--restock-surface)) !important;
+}
+
+.legend-grid > div {
+  color: var(--restock-ink) !important;
+}
+
+.legend-dot.critical-dot {
+  background: var(--restock-alert) !important;
+}
+
+.legend-dot.warning-dot {
+  background: color-mix(in srgb, var(--restock-citrus) 65%, var(--restock-ink)) !important;
+}
+
+.legend-dot.safe-dot {
+  background: var(--restock-green) !important;
+}
+
+:is(.status-badge.critical, .status-badge.warning, .batch-status, .history-status, .detail-status, .feedback-badge, .receipt-report-row-meta, .route-state, .route-summary, .map-detail-banner) {
+  border-color: transparent !important;
+}
+
+:is(.status-badge.critical, .detail-status:not(.warning):not(.safe), .feedback-error, .history-error, .receipt-report-error) {
+  background: color-mix(in srgb, var(--restock-alert) 11%, var(--restock-surface)) !important;
+  color: var(--restock-alert) !important;
+}
+
+:is(.status-badge.warning, .detail-status.warning, .history-status.priority, .batch-status.blue, .wave-critical, .date-warning) {
+  background: color-mix(in srgb, var(--restock-citrus) 35%, var(--restock-surface)) !important;
+  color: color-mix(in srgb, var(--restock-ink) 78%, var(--restock-green)) !important;
+}
+
+:is(.status-badge.critical i, .status-badge.warning i, .history-status i) {
+  background: currentColor !important;
+}
+
+:is(.status-badge:not(.critical):not(.warning), .detail-status.safe, .history-status.ready, .batch-status.green, .history-event-time i, .history-detail-head > i, .verified-pill, .ready-indicator, .ready-indicator i, .official-pill, .detected-badge, .history-secure, .wave-green) {
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+.store-table th,
+.batch-history-table th {
+  border-color: var(--restock-line) !important;
+  background: color-mix(in srgb, var(--restock-paper) 72%, var(--restock-surface)) !important;
+  color: var(--restock-muted) !important;
+}
+
+:is(.store-table td, .batch-history-table td) {
+  border-color: color-mix(in srgb, var(--restock-line) 75%, transparent) !important;
+}
+
+.map-canvas {
+  border-color: var(--restock-line) !important;
+  background-color: color-mix(in srgb, var(--restock-green) 8%, var(--restock-paper)) !important;
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--restock-green) 10%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--restock-green) 10%, transparent) 1px, transparent 1px) !important;
+}
+
+.map-canvas .road {
+  stroke: var(--restock-surface) !important;
+}
+
+.map-canvas .route-soft {
+  stroke: var(--restock-green) !important;
+}
+
+.factory-ring {
+  stroke: var(--restock-ink) !important;
+}
+
+.factory-center {
+  fill: var(--restock-green) !important;
+}
+
+.map-canvas .map-label {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+  color: var(--restock-ink) !important;
+}
+
+.history-event {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+}
+
+.history-event:hover,
+.history-event.selected {
+  background: var(--restock-soft) !important;
+}
+
+.history-event.selected {
+  box-shadow: inset 3px 0 var(--restock-green) !important;
+}
+
+.history-event-icon.qr,
+.history-event-icon.truck,
+.history-event-icon.check,
+.history-event-icon.alert,
+.wave-icon,
+.feedback-metric-icon,
+.receipt-report-symbol,
+.qr-panel-icon {
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+.history-timeline > div:not(:last-child)::before {
+  background: var(--restock-line) !important;
+}
+
+.schedule-kpi-panel {
+  background: var(--restock-surface) !important;
+}
+
+:is(.kpi-caption span, .schedule-kpi-panel > span, .manifest-footer span, .manifest-footer button) {
+  color: var(--restock-green) !important;
+}
+
+:is(.kpi-caption b, .wave-stats span.wave-critical, .route-card.arrived, .route-time, .route-state.arrived, .manifest-status.arrived, .route-stop.done i) {
+  border-color: color-mix(in srgb, var(--restock-green) 22%, var(--restock-surface)) !important;
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+.wave-card.wave-green,
+.wave-card.wave-orange,
+.wave-card.wave-slate {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+}
+
+.wave-green > div span,
+.wave-green > div i,
+.route-progress i,
+.route-state i,
+.manifest-status i,
+.route-stop.done i {
+  color: var(--restock-green) !important;
+  background: var(--restock-green) !important;
+  border-color: var(--restock-green) !important;
+}
+
+.wave-orange > div span,
+.wave-orange > div i,
+.route-card.loading .route-time,
+.route-state.loading,
+.manifest-status.loading,
+.route-progress.loading i {
+  color: color-mix(in srgb, var(--restock-ink) 78%, var(--restock-green)) !important;
+}
+
+.wave-orange > div i,
+.route-state.loading i,
+.manifest-status.loading i,
+.route-progress.loading i {
+  background: color-mix(in srgb, var(--restock-citrus) 65%, var(--restock-ink)) !important;
+}
+
+.wave-slate > div span,
+.route-time {
+  color: var(--restock-green) !important;
+}
+
+.route-state.travel,
+.manifest-status.travel,
+.route-state.arrived,
+.manifest-status.arrived {
+  background: var(--restock-soft) !important;
+}
+
+.route-state.loading,
+.manifest-status.loading {
+  background: color-mix(in srgb, var(--restock-citrus) 34%, var(--restock-surface)) !important;
+}
+
+.wave-card b,
+.route-title-row > b,
+.route-quantity > b,
+.manifest-title h2,
+.route-stop b,
+.schedule-kpi-panel > strong {
+  color: var(--restock-ink) !important;
+}
+
+.wave-card small,
+.route-main-info > small,
+.route-driver,
+.route-quantity > small,
+.route-stop small,
+.manifest-title p {
+  color: var(--restock-muted) !important;
+}
+
+.manifest-heading {
+  background: color-mix(in srgb, var(--restock-paper) 68%, var(--restock-surface)) !important;
+}
+
+.manifest-body,
+.feedback-rating-grid,
+.feedback-detail-panel blockquote,
+.receipt-quantity-grid,
+.receipt-note-card,
+.receipt-action-note,
+.history-detail-stats > span {
+  border-color: var(--restock-line) !important;
+  background: color-mix(in srgb, var(--restock-paper) 65%, var(--restock-surface)) !important;
+}
+
+.feedback-actions > span,
+.feedback-actions > button,
+.feedback-detail-actions button,
+.receipt-return-top,
+.receipt-detail-actions button,
+.receipt-resolve-button,
+.confirm-stop-button {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+  color: var(--restock-ink) !important;
+}
+
+.feedback-actions .feedback-average,
+.feedback-detail-actions .feedback-review-button,
+.receipt-return-top,
+.receipt-return-button,
+.receipt-approve-button,
+.confirm-stop-button {
+  border-color: var(--restock-ink) !important;
+  background: var(--restock-ink) !important;
+  color: var(--restock-surface) !important;
+}
+
+:is(.feedback-metrics strong, .receipt-report-metrics strong, .feedback-detail-panel h2, .receipt-report-detail h2, .receipt-detail-top > div > b) {
+  color: var(--restock-ink) !important;
+}
+
+:is(.feedback-heading p, .feedback-item-copy p, .feedback-store-line, .receipt-report-heading p, .receipt-report-row-copy p, .receipt-detail-store) {
+  color: var(--restock-muted) !important;
+}
+
+.feedback-review-note,
+.receipt-action-note {
+  background: var(--restock-soft) !important;
+  color: var(--restock-green) !important;
+}
+
+.feedback-detail-title > span,
+.receipt-detail-top > div > span,
+.receipt-note-card a,
+.receipt-note-card small {
+  color: var(--restock-green) !important;
+}
+
+.feedback-product-score > button > i > em {
+  background: var(--restock-green) !important;
+}
+
+.feedback-product-score > button > i,
+.route-progress {
+  background: var(--restock-line) !important;
+}
+
+.receipt-report-row.selected,
+.receipt-report-row:hover,
+.feedback-item.selected,
+.feedback-item:hover {
+  background: var(--restock-soft) !important;
+}
+
+.receipt-report-row.selected {
+  box-shadow: inset 3px 0 var(--restock-green) !important;
+}
+
+.history-action,
+.schedule-create,
+.feedback-dark-action,
+.receipt-approve-button,
+.map-focus-chips b,
+.factory-marker b {
+  background: var(--restock-ink) !important;
+  color: var(--restock-surface) !important;
+}
+
+.map-stage {
+  border-color: var(--restock-line) !important;
+  background: color-mix(in srgb, var(--restock-green) 7%, var(--restock-paper)) !important;
+}
+
+.map-grid {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--restock-green) 10%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--restock-green) 10%, transparent) 1px, transparent 1px) !important;
+}
+
+.map-river {
+  stroke: color-mix(in srgb, var(--restock-green) 26%, var(--restock-surface)) !important;
+}
+
+.marker-dot {
+  background: var(--restock-surface) !important;
+}
+
+.store-marker.critical .marker-dot {
+  background: color-mix(in srgb, var(--restock-alert) 10%, var(--restock-surface)) !important;
+}
+
+.store-marker.warning .marker-dot {
+  background: color-mix(in srgb, var(--restock-citrus) 28%, var(--restock-surface)) !important;
+}
+
+.store-marker.safe .marker-dot {
+  background: var(--restock-soft) !important;
+}
+
+.factory-marker-pin {
+  border-color: var(--restock-ink) !important;
+}
+
+.factory-marker-pin::after {
+  background: var(--restock-green) !important;
+}
+
+.road-large,
+.road-main,
+.road-cross {
+  stroke: color-mix(in srgb, var(--restock-surface) 88%, var(--restock-paper)) !important;
+}
+
+.road-dash {
+  stroke: color-mix(in srgb, var(--restock-green) 18%, var(--restock-paper)) !important;
+}
+
+.map-route-line {
+  stroke: var(--restock-alert) !important;
+}
+
+:is(.store-marker.critical, .store-marker.warning, .store-marker.safe) {
+  color: var(--restock-green) !important;
+}
+
+.store-marker.critical {
+  color: var(--restock-alert) !important;
+}
+
+.store-marker.warning {
+  color: color-mix(in srgb, var(--restock-citrus) 60%, var(--restock-ink)) !important;
+}
+
+.marker-label,
+.map-detail-card,
+.map-empty,
+.map-legend,
+.map-control-stack {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+  color: var(--restock-ink) !important;
+}
+
+.map-detail-banner {
+  background: linear-gradient(105deg, var(--restock-ink), var(--restock-green)) !important;
+}
+
+.map-stock-box,
+.stock-box-top,
+.stock-meta {
+  background-color: color-mix(in srgb, var(--restock-paper) 56%, var(--restock-surface)) !important;
+}
+
+.stock-progress {
+  background: var(--restock-line) !important;
+}
+
+.stock-progress i {
+  background: var(--restock-alert) !important;
+}
+
+.stock-progress i.warning {
+  background: color-mix(in srgb, var(--restock-citrus) 65%, var(--restock-ink)) !important;
+}
+
+.stock-progress i.safe {
+  background: var(--restock-green) !important;
+}
+
+.map-bottom-action .dark-button {
+  background: var(--restock-ink) !important;
+  color: var(--restock-surface) !important;
+}
+
+/* QR label preview keeps its original dimensions while matching the new palette. */
+.sticker-stage {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--restock-green) 10%, var(--restock-paper)), var(--restock-paper)) !important;
+}
+
+.qr-sticker,
+.qr-code-frame {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-surface) !important;
+}
+
+.sticker-brand-row > div b,
+.sticker-sparkle,
+.sticker-expiry b {
+  color: var(--restock-green) !important;
+}
+
+.sticker-sparkle {
+  background: var(--restock-soft) !important;
+}
+
+.sticker-expiry {
+  background: var(--restock-soft) !important;
+}
+
+.batch-qr-visual {
+  fill: var(--restock-ink) !important;
+}
+
+.qr-form-footer,
+.receive-divider {
+  border-color: var(--restock-line) !important;
+  background-color: transparent !important;
+}
+
+.qr-primary-button,
+.preview-footer button {
+  background: var(--restock-ink) !important;
+}
+
+.dash-toast,
+.seller-toast,
+.feedback-toast,
+.history-toast,
+.schedule-toast,
+.map-toast,
+.receipt-report-toast,
+.seller-profile-toast {
+  border-color: var(--restock-line) !important;
+  background: var(--restock-ink) !important;
+  color: var(--restock-surface) !important;
+}
+
+@media (min-width: 900px) {
+  :is(.factory-app, .map-app, .qr-app, .schedule-app) {
+    padding-left: clamp(24px, 4vw, 64px) !important;
+    padding-right: clamp(24px, 4vw, 64px) !important;
+  }
+
+  .role-select-shell {
+    width: min(100%, 1100px) !important;
+  }
+
+  .onboarding-shell {
+    width: min(100%, 1240px) !important;
+    max-width: 1240px !important;
+  }
+
+  .onboarding-header,
+  .onboarding-desktop-welcome {
+    width: 86% !important;
+  }
+
+  .onboarding-panel {
+    width: 86% !important;
+    max-width: 1080px !important;
+  }
+
+  .auth-page {
+    width: 86.9565% !important;
+    max-width: none !important;
+  }
+
+  .auth-card {
+    width: min(100%, 600px) !important;
+    max-width: 600px !important;
+  }
+
+  .buyer-app-page {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .account-page {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .account-content {
+    max-width: 1200px !important;
+  }
+
+  .buyer-page.buyer-chat-page {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .seller-page {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .seller-profile-page {
+    width: min(100%, 850px) !important;
+  }
+
+  .seller-auth-screen,
+  .factory-login-card,
+  .factory-auth-card {
+    width: min(100%, 540px) !important;
+  }
+
+  .buyer-auth-card {
+    width: min(calc(100% - 40px), 620px) !important;
+  }
+
+  .buyer-home-primary > .buyer-hero,
+  .buyer-home-primary > .buyer-summary-grid,
+  .buyer-home-primary > .buyer-home-section,
+  .buyer-home-secondary > .stock-section {
+    grid-area: auto !important;
+  }
+
+  .buyer-desktop-brand b {
+    font-size: clamp(14px, 1vw, 18px) !important;
+  }
+
+  .buyer-desktop-brand small,
+  .buyer-desktop-user small {
+    font-size: clamp(10px, .75vw, 13px) !important;
+  }
+
+  .buyer-desktop-sidebar nav button {
+    font-size: clamp(12px, .85vw, 15px) !important;
+  }
+
+  .buyer-desktop-user b {
+    font-size: clamp(11px, .8vw, 14px) !important;
+  }
+
+  .buyer-desktop-topbar h1 {
+    font-size: clamp(20px, 1.5vw, 28px) !important;
+  }
+
+  .buyer-desktop-topbar p {
+    font-size: clamp(11px, .82vw, 15px) !important;
+  }
+
+  .buyer-desktop-topbar > button {
+    font-size: clamp(11px, .78vw, 14px) !important;
+  }
+
+  .buyer-hero h1 {
+    max-width: calc(100% - clamp(190px, 19vw, 240px)) !important;
+    font-size: clamp(20px, 1.6vw, 29px) !important;
+  }
+
+  .buyer-hero p {
+    max-width: calc(100% - clamp(190px, 19vw, 240px)) !important;
+    font-size: clamp(12px, .95vw, 17px) !important;
+  }
+
+  .buyer-hero > button,
+  .hero-qr-card > button {
+    font-size: clamp(11px, .8vw, 14px) !important;
+  }
+
+  .hero-qr-card small,
+  .buyer-summary-grid em,
+  .history-row > div small,
+  .stock-row small {
+    font-size: clamp(10px, .72vw, 13px) !important;
+  }
+
+  .hero-qr-card > b,
+  .buyer-summary-grid b,
+  .history-row > div b,
+  .stock-row b {
+    font-size: clamp(12px, .88vw, 16px) !important;
+  }
+
+  .buyer-summary-grid > button > small,
+  .history-row > strong,
+  .stock-row em {
+    font-size: clamp(10px, .72vw, 13px) !important;
+  }
+
+  .home-section-title > b,
+  .buyer-freezer-card > b {
+    font-size: clamp(13px, .95vw, 17px) !important;
+  }
+
+  .home-section-title > button,
+  .buyer-freezer-card > span,
+  .buyer-freezer-card > div small,
+  .buyer-freezer-card > div strong,
+  .buyer-freezer-card > em,
+  .stock-section .home-section-title > span {
+    font-size: clamp(10px, .72vw, 13px) !important;
+  }
+
+  .settings-profile b,
+  .settings-row b,
+  .account-detail-row b,
+  .notification-row b,
+  .help-topic b,
+  .fridge-bottle-detail > b {
+    font-size: clamp(12px, .86vw, 15px) !important;
+  }
+
+  .settings-profile small,
+  .settings-row small,
+  .account-detail-row small,
+  .notification-row small,
+  .help-topic small,
+  .fridge-bottle-detail > small {
+    font-size: clamp(10px, .72vw, 13px) !important;
+  }
+
+  .nearby-top > b,
+  .settings-top > b,
+  .account-page-header > b,
+  .map-store-sheet h2 {
+    font-size: clamp(14px, 1vw, 18px) !important;
+  }
+
+  .scan-actions button,
+  .manual-scan,
+  .map-scan,
+  .logout-button {
+    font-size: clamp(11px, .76vw, 14px) !important;
+  }
+}
+
+@media (min-width: 520px) and (max-width: 899px) {
+  .seller-page,
+  .seller-profile-page {
+    width: 100% !important;
+  }
+
+  .auth-card,
+  .seller-auth-screen,
+  .factory-login-card,
+  .factory-auth-card {
+    width: min(100%, 560px) !important;
+    max-width: 560px !important;
+  }
+
+  .buyer-auth-card {
+    width: min(calc(100% - 32px), 620px) !important;
+  }
+}
+
+@media (min-width: 701px) {
+  .mobile-factory-nav {
+    display: none !important;
+  }
+}
+
+@media (min-width: 700px) {
+  .onboarding-header,
+  .onboarding-desktop-welcome,
+  .onboarding-panel {
+    width: 86% !important;
+  }
+
+  .onboarding-panel {
+    max-width: 1080px !important;
+  }
+}
+
+@media (min-width: 1350px) {
+  .auth-page {
+    grid-template-columns: minmax(0, 1fr) minmax(470px, 600px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

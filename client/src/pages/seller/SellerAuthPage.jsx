@@ -54,7 +54,7 @@ function WhatsAppMark() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#25d366"/><path fill="#fff" d="M12 6.5a5.5 5.5 0 0 0-4.7 8.3L6.5 17.5l2.8-.8A5.5 5.5 0 1 0 12 6.5Zm0 9.8a4.3 4.3 0 0 1-2.3-.7l-.2-.1-1.4.4.4-1.3-.1-.2a4.3 4.3 0 1 1 3.6 1.9Zm2.4-2.9c-.1-.1-.8-.4-1-.4s-.3-.1-.4.1l-.5.7c-.1.1-.2.2-.4.1a4 4 0 0 1-1.2-.7 4.5 4.5 0 0 1-.8-1.1c-.1-.2 0-.3.1-.4l.3-.4v-.3l-.4-1c-.1-.3-.2-.3-.4-.3h-.4c-.1 0-.3.1-.4.2-.2.2-.6.6-.6 1.4 0 .8.6 1.6.7 1.7.1.2 1.1 1.7 2.7 2.4 1.5.6 1.7.5 2 .5.3 0 1-.4 1.1-.8.1-.4.1-.7.1-.8z"/></svg>;
 }
 
-export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, loginPath = '/login/seller' }) {
+export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, onRegister, loginPath = '/login/seller' }) {
   const [ownerName, setOwnerName] = useState('');
   const [shopName, setShopName] = useState('');
   const [contact, setContact] = useState('');
@@ -92,18 +92,9 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, lo
       }
       setLoading(true);
       try {
-        const res = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: contact, password }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error?.message || 'Login gagal');
-        }
-        onLogin?.('seller');
+        await onLogin?.({ email: contact.trim(), password, role: 'TOKO' });
       } catch (err) {
-        setMessage(err.message);
+        setMessage(err.message || 'Login gagal. Periksa email dan kata sandi.');
       } finally {
         setLoading(false);
       }
@@ -130,23 +121,27 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, lo
       setLoading(true);
       setMessage('');
       try {
-        const res = await fetch('/api/auth/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            email: contact.trim().toLowerCase(),
-            password, 
-            name: ownerName.trim(), 
-            shopName: shopName.trim(),
-            role: 'TOKO'
-          }),
-          credentials: 'include'
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || 'Registrasi gagal');
-        onLogin?.('seller');
+        const payload = {
+          email: contact.trim().toLowerCase(),
+          password,
+          name: ownerName.trim(),
+          shopName: shopName.trim(),
+        };
+        if (onRegister) {
+          await onRegister(payload);
+        } else {
+          const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...payload, role: 'TOKO' }),
+            credentials: 'include',
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || 'Registrasi gagal');
+          await onLogin?.({ email: payload.email, password, role: 'TOKO' });
+        }
       } catch (err) {
-        setMessage(err.message);
+        setMessage(err.message || 'Registrasi gagal');
       } finally {
         setLoading(false);
       }
