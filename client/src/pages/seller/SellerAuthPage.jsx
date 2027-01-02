@@ -110,7 +110,46 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, lo
       return;
     }
     if (mode === 'register') {
-      setMessage('Pendaftaran warung berhasil disimpan. Silakan masuk untuk melanjutkan.');
+      // Validasi client-side
+      if (!ownerName.trim() || !shopName.trim() || !contact.trim() || !password) {
+        setMessage('Semua field wajib diisi');
+        return;
+      }
+      if (password.length < 6) {
+        setMessage('Kata sandi minimal 6 karakter');
+        return;
+      }
+      // Validasi format email/phone sederhana
+      const isEmail = contact.includes('@');
+      const isPhone = /^[\d\s+\-()]{10,}$/.test(contact);
+      if (!isEmail && !isPhone) {
+        setMessage('Masukkan email atau nomor WhatsApp yang valid');
+        return;
+      }
+
+      setLoading(true);
+      setMessage('');
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            email: contact.trim().toLowerCase(),
+            password, 
+            name: ownerName.trim(), 
+            shopName: shopName.trim(),
+            role: 'TOKO'
+          }),
+          credentials: 'include'
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Registrasi gagal');
+        onLogin?.('seller');
+      } catch (err) {
+        setMessage(err.message);
+      } finally {
+        setLoading(false);
+      }
       return;
     }
     setMessage('Kode OTP sudah dikirim ke ' + contact + '.');
@@ -280,7 +319,9 @@ export default function SellerAuthPage({ mode = 'login', onNavigate, onLogin, lo
                 <input type={showPassword ? 'text' : 'password'} placeholder="Buat kata sandi (min. 6 karakter)" value={password} onChange={event => setPassword(event.target.value)} autoComplete="new-password" required minLength={6}/>
                 <button type="button" className="seller-login-eye" aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}><FieldIcon name={showPassword ? 'eye' : 'eyeOff'}/></button>
               </label>
-              <button type="submit" className="seller-login-submit seller-register-submit">Daftar Sekarang</button>
+              <button type="submit" className="seller-login-submit seller-register-submit" disabled={loading}>
+                {loading ? 'Memproses...' : 'Daftar Sekarang'}
+              </button>
             </form>
 
             {message && <p className="seller-login-message" role="status">{message}</p>}

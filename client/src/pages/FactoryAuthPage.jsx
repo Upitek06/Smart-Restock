@@ -64,12 +64,52 @@ export default function FactoryAuthPage({ mode, onNavigate }) {
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
   const config = copy[mode];
 
   function submit(event) {
     event.preventDefault();
     if (mode === 'register') {
-      setMessage('Data pendaftaran siap dikirim. Tim JalurStok akan membantu aktivasi akun pabrik Anda.');
+      if (!name.trim() || !business.trim() || !identifier.trim() || !password) {
+        setMessage('Semua field wajib diisi');
+        return;
+      }
+      if (password.length < 8) {
+        setMessage('Kata sandi minimal 8 karakter');
+        return;
+      }
+      if (!identifier.includes('@')) {
+        setMessage('Masukkan email yang valid');
+        return;
+      }
+      if (!agreed) {
+        setMessage('Harus menyetujui syarat & ketentuan');
+        return;
+      }
+
+      setLoading(true);
+      setMessage('');
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            email: identifier.trim().toLowerCase(),
+            password, 
+            name: name.trim(), 
+            shopName: business.trim(),
+            role: 'PABRIK'
+          }),
+          credentials: 'include'
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Registrasi gagal');
+        onNavigate('/factory/dashboard');
+      } catch (err) {
+        setMessage(err.message);
+      } finally {
+        setLoading(false);
+      }
       return;
     }
     if (mode === 'forgot') {
@@ -111,7 +151,9 @@ export default function FactoryAuthPage({ mode, onNavigate }) {
                 <input aria-label="Kata Sandi" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="Kata Sandi (min. 8 karakter)" autoComplete="new-password" minLength={8} required/>
                 <button type="button" className="factory-password-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}><AuthIcon name="eye" size={15}/></button>
               </div>
-              <button className="factory-login-submit factory-auth-submit factory-register-submit" type="submit">Buat Akun <AuthIcon name="next" size={15}/></button>
+              <button className="factory-login-submit factory-auth-submit factory-register-submit" type="submit" disabled={loading}>
+                {loading ? 'Memproses...' : 'Buat Akun '}<AuthIcon name="next" size={15}/>
+              </button>
             </form>
 
             <div className="factory-social-options factory-auth-social">
