@@ -67,7 +67,7 @@ export default function FactoryAuthPage({ mode, onNavigate }) {
   const [loading, setLoading] = useState(false);
   const config = copy[mode];
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     if (mode === 'register') {
       if (!name.trim() || !business.trim() || !identifier.trim() || !password) {
