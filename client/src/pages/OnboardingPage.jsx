@@ -38,8 +38,8 @@ const steps = [
 
 const roles = [
   { value: 'factory', icon: 'factory', title: 'Pabrik', tag: 'Produsen Utama', description: 'Kelola produksi, QR batch, dus, peta stok, & armada kirim.' },
-  { value: 'seller', icon: 'store', title: 'Peng grosir', tag: 'Rakitan Distribusi', description: 'Penjual yang berhubungan dengan pabrik & salurkan ke toko.' },
-  { value: 'buyer', icon: 'shop', title: 'Pengecer', tag: 'Penjual ke Pembeli', description: 'Toko penjual langsung ke pembeli dengan pindai QR stok.' },
+  { value: 'seller', icon: 'store', title: 'Toko Grosir', tag: 'Rakitan Distribusi', description: 'Penjual yang berhubungan dengan pabrik & salurkan ke toko.' },
+  { value: 'buyer', icon: 'shop', title: 'Toko Eceran', tag: 'Penjual ke Pembeli', description: 'Toko penjual langsung ke pembeli dengan pindai QR stok.' },
 ];
 
 function Icon({ name, size = 16 }) {
