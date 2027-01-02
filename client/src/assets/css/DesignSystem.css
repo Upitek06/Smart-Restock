@@ -1323,7 +1323,7 @@ body {
   }
 
   .seller-auth-screen,
-  .factory-login-card,
+  .factory-login-card:not(.factory-login-split),
   .factory-auth-card {
     width: min(100%, 540px) !important;
   }
@@ -1458,7 +1458,7 @@ body {
 
   .auth-card,
   .seller-auth-screen,
-  .factory-login-card,
+  .factory-login-card:not(.factory-login-split),
   .factory-auth-card {
     width: min(100%, 560px) !important;
     max-width: 560px !important;
