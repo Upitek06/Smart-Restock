@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SignInButton } from '@clerk/clerk-react';
 import loginIllustration from '../assets/images/Gemini_Generated_Image_05df5d80595b3f5a.jpeg';
 import '../assets/css/FactoryLoginPage.css';
 
@@ -62,8 +63,12 @@ export default function FactoryLoginPage({ onNavigate, onLogin }) {
           </form>
 
           <div className="factory-social-options">
-            <button type="button" onClick={() => setMessage('Login Google belum tersedia untuk akun demo ini.')}><span className="google-mark">G</span> Google</button>
-            <button type="button" onClick={() => setMessage('Login Apple belum tersedia untuk akun demo ini.')}><Icon name="apple" size={14}/> Apple</button>
+            <SignInButton mode="modal" strategy="oauth_google" routing="path" signInUrl="/oauth-callback" redirectUrl="/oauth-callback">
+              <button type="button"><span className="google-mark">G</span> Google</button>
+            </SignInButton>
+            <SignInButton mode="modal" strategy="oauth_apple" routing="path" signInUrl="/oauth-callback" redirectUrl="/oauth-callback">
+              <button type="button"><Icon name="apple" size={14}/> Apple</button>
+            </SignInButton>
           </div>
           {message && <p className="factory-login-message" role="status">{message}</p>}
           <p className="factory-login-register">Belum punya akun? <button type="button" onClick={() => onNavigate('/register/factory')}>Daftar</button></p>
