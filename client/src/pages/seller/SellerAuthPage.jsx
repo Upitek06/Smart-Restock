@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { useClerk } from '@clerk/react';
+import { useClerk } from '@clerk/clerk-react';
 import SellerAuthIllustration from './SellerAuthIllustration.jsx';
 import grosirLogin from '../../assets/images/Grosir-Login.jpeg';
 import grosirDaftar from '../../assets/images/Grosir-Daftar-Akun.jpeg';

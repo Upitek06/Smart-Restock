@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react';
-import { useSignIn, useClerk } from '@clerk/react';
+import { useSignIn, useClerk } from '@clerk/clerk-react';
 import '../assets/css/login.css';
 import '../assets/css/LoginCharacter.css';
 import loginCharacter from '../assets/images/Login.png';

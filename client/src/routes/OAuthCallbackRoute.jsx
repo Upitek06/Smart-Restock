@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useAuth } from '@clerk/react';
+import { useAuth } from '@clerk/clerk-react';
 
 export default function OAuthCallbackRoute({ onNavigate }) {
   const { getToken } = useAuth();
